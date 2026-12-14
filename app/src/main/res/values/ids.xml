@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 给 View 打标记用：列表复用时避免重复挂焦点监听 -->
+    <item name="tag_focus_hooked" type="id" />
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 主题可切换的几处颜色：主色、主色淡底、两团背景光 -->
+    <declare-styleable name="KidsPanTheme">
+        <attr name="kpAccent" format="color" />
+        <attr name="kpAccentSoft" format="color" />
+        <attr name="kpAccentDeep" format="color" />
+        <attr name="kpGlowA" format="color" />
+        <attr name="kpGlowB" format="color" />
+    </declare-styleable>
+</resources>

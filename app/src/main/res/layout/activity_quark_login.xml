@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_glow"
+    android:orientation="horizontal"
+    android:padding="@dimen/page_h" xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_panel"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/card_pad">
+
+        <ImageView
+            android:id="@+id/imgQr"
+            android:layout_width="260dp"
+            android:layout_height="260dp"
+            android:background="#FFFFFFFF"
+            android:contentDescription="夸克登录二维码"
+            android:padding="8dp"
+            android:scaleType="fitCenter" />
+
+        <TextView
+            android:id="@+id/tvQrTip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="正在生成二维码…"
+            android:textColor="@color/text_secondary"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="36dp"
+        android:layout_marginLeft="36dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="扫码登录夸克网盘"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/head_title"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:lineSpacingExtra="6dp"
+            android:text="1. 手机打开「夸克」App\n2. 点搜索框右边的相机 → 扫一扫\n3. 扫这个码，在手机上点「确认登录」\n\n登录信息只保存在电视本机，不上传任何地方。\n码过期了会自动换一张，重新扫新的就行。"
+            android:textColor="@color/text_secondary"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/tvState"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text=""
+            android:textColor="?attr/kpAccent"
+            android:textSize="17sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnRefresh"
+                style="@style/KidsButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="换一张二维码" />
+
+            <Button
+                android:id="@+id/btnWebFallback"
+                style="@style/KidsButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_marginLeft="12dp"
+                android:text="改用网页登录"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/btnBack"
+                style="@style/KidsButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_marginLeft="12dp"
+                android:text="返回" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

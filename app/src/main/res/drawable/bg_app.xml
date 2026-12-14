@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  页面底色：近黑 + 顶部一层极淡的白光。
+  没有这层光，纯黑在大电视上会显得"死"，有了它画面像有空气。
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/bg" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:centerColor="#02000000"
+                android:centerY="0.40"
+                android:endColor="#00000000"
+                android:startColor="#12FFFFFF"
+                android:type="linear" />
+        </shape>
+    </item>
+</layer-list>

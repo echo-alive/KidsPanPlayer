@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FF000000">
+
+    <androidx.media3.ui.PlayerView
+        android:id="@+id/playerView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:resize_mode="fit"
+        app:show_buffering="never"
+        app:surface_type="surface_view"
+        app:use_controller="false" />
+
+    <!-- 兼容模式：有些老盒子用 SurfaceView 画面会闪，菜单键切到 TextureView -->
+    <androidx.media3.ui.PlayerView
+        android:id="@+id/playerViewTexture"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        app:resize_mode="fit"
+        app:show_buffering="never"
+        app:surface_type="texture_view"
+        app:use_controller="false" />
+
+    <!-- 顶部：标题 + 剩余时间胶囊，和底部一起自动淡出 -->
+    <LinearLayout
+        android:id="@+id/chromeTop"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_scrim_top"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="@dimen/top_pad_h"
+        android:paddingTop="@dimen/top_pad_v"
+        android:paddingRight="@dimen/top_pad_h"
+        android:paddingBottom="@dimen/top_pad_v">
+
+        <TextView
+            android:id="@+id/tvTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="#FFF7F9FC"
+            android:textSize="@dimen/play_title"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvRemain"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/gap"
+            android:layout_marginLeft="@dimen/gap"
+            android:background="@drawable/bg_chip"
+            android:paddingLeft="@dimen/chip_pad_h"
+            android:paddingTop="@dimen/chip_pad_v"
+            android:paddingRight="@dimen/chip_pad_h"
+            android:paddingBottom="@dimen/chip_pad_v"
+            android:text="剩余 20:00"
+            android:textColor="?attr/kpAccent"
+            android:textSize="@dimen/play_remain"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvMsg"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:lineSpacingExtra="8dp"
+        android:paddingLeft="@dimen/page_h"
+        android:paddingRight="@dimen/page_h"
+        android:text="正在获取播放地址…"
+        android:textColor="#FFF7F9FC"
+        android:textSize="@dimen/play_title" />
+
+    <!--
+      底部控制面板：只占两行。
+      第一行 = 当前时间 / 进度条 / 总时长；
+      第二行 = 左侧播放控制（上一集 播放 下一集），右侧时长微调 + 设置，一行横向排开，不再堆三行。
+    -->
+    <LinearLayout
+        android:id="@+id/controlsPanel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="@drawable/bg_sheet"
+        android:orientation="vertical"
+        android:paddingLeft="40dp"
+        android:paddingTop="16dp"
+        android:paddingRight="40dp"
+        android:paddingBottom="26dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvPosition"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:minWidth="46dp"
+                android:text="00:00"
+                android:textColor="#FFE7ECF5"
+                android:textSize="@dimen/bar_time"
+                android:textStyle="bold" />
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_weight="1">
+
+                <!-- 轨道和已播进度自己画：SeekBar 自带的 progressDrawable 在部分电视上画不出来 -->
+                <View
+                    android:id="@+id/sbTrack"
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginLeft="12dp"
+                    android:layout_marginRight="12dp"
+                    android:background="@drawable/bg_seek_track" />
+
+                <View
+                    android:id="@+id/sbFill"
+                    android:layout_width="0dp"
+                    android:layout_height="8dp"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginLeft="12dp"
+                    android:background="@drawable/bg_seek_fill" />
+
+                <View
+                    android:id="@+id/sbThumb"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginLeft="12dp"
+                    android:background="@drawable/bg_seek_thumb" />
+
+                <SeekBar
+                    android:id="@+id/sbProgress"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:background="@null"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:maxHeight="8dp"
+                    android:minHeight="8dp"
+                    android:paddingLeft="12dp"
+                    android:paddingTop="13dp"
+                    android:paddingRight="12dp"
+                    android:paddingBottom="13dp"
+                    android:progressDrawable="@drawable/seek_progress_blank"
+                    android:splitTrack="false"
+                    android:thumb="@drawable/seek_thumb_invisible"
+                    android:thumbOffset="0dp" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tvDuration"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:minWidth="46dp"
+                android:text="--:--"
+                android:textColor="@color/text_secondary"
+                android:textSize="@dimen/bar_time" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/bar_pad_v"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- 左：上一集 / 播放 / 下一集，全部是纯符号，不画圆底 -->
+            <ImageButton
+                android:id="@+id/btnPrev"
+                style="@style/PlayIconButton"
+                android:layout_width="@dimen/glyph_btn"
+                android:layout_height="@dimen/glyph_btn"
+                android:contentDescription="上一集"
+                android:padding="@dimen/glyph_pad"
+                android:src="@drawable/ic_skip_prev"
+                app:tint="#FFFFFFFF" />
+
+            <ImageButton
+                android:id="@+id/btnPlay"
+                style="@style/PlayIconButton"
+                android:layout_width="@dimen/glyph_btn"
+                android:layout_height="@dimen/glyph_btn"
+                android:layout_marginStart="10dp"
+                android:layout_marginLeft="10dp"
+                android:layout_marginEnd="10dp"
+                android:layout_marginRight="10dp"
+                android:contentDescription="暂停"
+                android:padding="@dimen/glyph_pad"
+                android:src="@drawable/ic_pause"
+                app:tint="#FFFFFFFF" />
+
+            <ImageButton
+                android:id="@+id/btnNext"
+                style="@style/PlayIconButton"
+                android:layout_width="@dimen/glyph_btn"
+                android:layout_height="@dimen/glyph_btn"
+                android:contentDescription="下一集"
+                android:padding="@dimen/glyph_pad"
+                android:src="@drawable/ic_skip_next"
+                app:tint="#FFFFFFFF" />
+
+            <!-- 中间弹性空白：小屏自动压缩，大屏把两边推开 -->
+            <TextView
+                android:id="@+id/tvLimit"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginLeft="16dp"
+                android:layout_marginEnd="12dp"
+                android:layout_marginRight="12dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:gravity="end|center_vertical"
+                android:maxLines="1"
+                android:text="本次 20 分钟"
+                android:textColor="@color/text_secondary"
+                android:textSize="@dimen/bar_time" />
+
+            <!-- 右：时长微调 + 设置 -->
+            <Button
+                android:id="@+id/btnLimitMinus"
+                style="@style/KidsButton.Small"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="−5 分" />
+
+            <Button
+                android:id="@+id/btnLimitPlus"
+                style="@style/KidsButton.Small"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginLeft="8dp"
+                android:text="+5 分" />
+
+            <Button
+                android:id="@+id/btnMarks"
+                style="@style/KidsButton.Small"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginLeft="8dp"
+                android:drawableStart="@drawable/ic_clock"
+                android:drawablePadding="6dp"
+                android:text="片头片尾" />
+
+            <Button
+                android:id="@+id/btnSettings"
+                style="@style/KidsButton.Small"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginLeft="8dp"
+                android:drawableStart="@drawable/ic_settings"
+                android:drawablePadding="6dp"
+                android:text="设置" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 时间到 -->
+    <LinearLayout
+        android:id="@+id/endPanel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#F207080F"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingLeft="@dimen/page_h"
+        android:paddingRight="@dimen/page_h"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/ivEndMascot"
+            android:layout_width="@dimen/mascot_end"
+            android:layout_height="@dimen/mascot_end"
+            android:contentDescription="小恐龙"
+            android:scaleType="fitCenter"
+            android:src="@drawable/mascot_sleep" />
+
+        <TextView
+            android:id="@+id/tvEndTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap_l"
+            android:gravity="center"
+            android:text="观影时间到啦"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/head_title"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvEndSub"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap"
+            android:gravity="center"
+            android:text="去玩会儿别的吧"
+            android:textColor="@color/text_secondary"
+            android:textSize="@dimen/head_sub" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="26dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnEndHome"
+                style="@style/KidsButton.Accent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="回首页" />
+
+            <Button
+                android:id="@+id/btnEndExtra"
+                style="@style/KidsButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/gap"
+                android:layout_marginLeft="@dimen/gap"
+                android:text="家长加 10 分钟" />
+        </LinearLayout>
+    </LinearLayout>
+
+</FrameLayout>

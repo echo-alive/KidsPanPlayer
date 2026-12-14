@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  电视 / 大屏（最小宽度 ≥ 540dp）尺寸。
+  1080p 盒子常见 dp 宽度：density 2.0 → 960，1.5 → 1280，1.0 → 1920，都命中这里。
+-->
+<resources>
+    <dimen name="page_h">52dp</dimen>
+    <dimen name="page_top">40dp</dimen>
+    <dimen name="page_bottom">40dp</dimen>
+
+    <dimen name="head_title">38sp</dimen>
+    <dimen name="head_sub">16sp</dimen>
+    <dimen name="tag_text">15sp</dimen>
+    <dimen name="tag_pad_h">14dp</dimen>
+    <dimen name="tag_pad_v">8dp</dimen>
+
+    <dimen name="card_h">150dp</dimen>
+    <dimen name="card_title">22sp</dimen>
+    <dimen name="card_label">12sp</dimen>
+    <dimen name="card_sub">14sp</dimen>
+    <dimen name="card_pad">24dp</dimen>
+    <dimen name="gap">18dp</dimen>
+    <dimen name="gap_l">26dp</dimen>
+    <dimen name="gap_mid">20dp</dimen>
+    <dimen name="gap_xl">36dp</dimen>
+    <dimen name="progress_h">8dp</dimen>
+
+    <dimen name="row_name">18sp</dimen>
+    <dimen name="row_meta">13sp</dimen>
+    <dimen name="row_pad_h">22dp</dimen>
+    <dimen name="row_pad_v">16dp</dimen>
+    <dimen name="list_hint">14sp</dimen>
+    <dimen name="path_text">32sp</dimen>
+
+    <dimen name="btn_text">17sp</dimen>
+    <dimen name="btn_pad_h">22dp</dimen>
+    <dimen name="btn_min_h">50dp</dimen>
+    <dimen name="btn_min_w">88dp</dimen>
+
+    <dimen name="icon_box">72dp</dimen>
+    <dimen name="icon_pad">12dp</dimen>
+    <dimen name="icon_glyph">48dp</dimen>
+    <dimen name="icon_chev">48dp</dimen>
+    <dimen name="hero_icon">72dp</dimen>
+    <dimen name="row_h">104dp</dimen>
+    <dimen name="cover_w">136dp</dimen>
+    <dimen name="cover_h">76dp</dimen>
+    <dimen name="mascot_home">88dp</dimen>
+    <dimen name="mascot_lock">220dp</dimen>
+    <dimen name="mascot_end">160dp</dimen>
+    <dimen name="hero_h">300dp</dimen>
+    <dimen name="tile_h">150dp</dimen>
+
+    <dimen name="chip_text">16sp</dimen>
+    <dimen name="chip_pad_h">14dp</dimen>
+    <dimen name="chip_pad_v">8dp</dimen>
+
+    <dimen name="section_text">13sp</dimen>
+    <dimen name="kv_title">20sp</dimen>
+    <dimen name="kv_desc">14sp</dimen>
+
+    <dimen name="top_pad_h">40dp</dimen>
+    <dimen name="top_pad_v">26dp</dimen>
+    <dimen name="play_title">22sp</dimen>
+    <dimen name="play_remain">18sp</dimen>
+    <dimen name="sheet_pad_h">44dp</dimen>
+    <dimen name="sheet_pad_t">14dp</dimen>
+    <dimen name="sheet_pad_b">18dp</dimen>
+    <dimen name="bar_pad_v">8dp</dimen>
+    <dimen name="bar_time">16sp</dimen>
+    <dimen name="bar_btn_h">44dp</dimen>
+    <dimen name="bar_btn_w">78dp</dimen>
+    <dimen name="bar_btn_pad_h">14dp</dimen>
+    <dimen name="glyph_btn">56dp</dimen>
+    <dimen name="glyph_pad">4dp</dimen>
+    <dimen name="ctrl_size">72dp</dimen>
+    <dimen name="ctrl_pad">12dp</dimen>
+    <dimen name="play_size">88dp</dimen>
+    <dimen name="play_pad">20dp</dimen>
+    <dimen name="pin_h">76dp</dimen>
+    <dimen name="grid_cover_h">140dp</dimen>
+</resources>

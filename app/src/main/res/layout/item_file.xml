@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  列表条目：左侧一根选中竖条 + 16:9 封面 + 两行文字 + 右侧箭头。
+  平时几乎是一行纯文字，选中时整行提亮、左边亮起暖黄，干净不吵。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/bg_row"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingLeft="@dimen/row_pad_h"
+    android:paddingTop="@dimen/row_pad_v"
+    android:paddingRight="@dimen/row_pad_h"
+    android:paddingBottom="@dimen/row_pad_v" xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- 选中竖条：没选中时是透明的，占位不跳动 -->
+    <View
+        android:layout_width="4dp"
+        android:layout_height="48dp"
+        android:layout_marginEnd="14dp"
+        android:layout_marginRight="14dp"
+        android:background="@drawable/bg_indicator"
+        android:duplicateParentState="true" />
+
+    <FrameLayout
+        android:layout_width="@dimen/cover_w"
+        android:layout_height="@dimen/cover_h"
+        android:background="@drawable/bg_poster_tile"
+        android:clipToOutline="true">
+
+        <ImageView
+            android:id="@+id/ivIcon"
+            android:layout_width="@dimen/icon_glyph"
+            android:layout_height="@dimen/icon_glyph"
+            android:layout_gravity="center"
+            android:contentDescription="类型"
+            android:src="@drawable/ic_video" />
+
+        <ImageView
+            android:id="@+id/ivCover"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="封面"
+            android:scaleType="centerCrop" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/gap_mid"
+        android:layout_marginLeft="@dimen/gap_mid"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="middle"
+            android:singleLine="true"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/row_name"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvMeta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:textColor="@color/text_tertiary"
+            android:textSize="@dimen/row_meta" />
+    </LinearLayout>
+
+    <ImageView
+        android:layout_width="@dimen/icon_chev"
+        android:layout_height="@dimen/icon_chev"
+        android:layout_marginStart="8dp"
+        android:layout_marginLeft="8dp"
+        android:alpha="0.28"
+        android:contentDescription="进入"
+        android:src="@drawable/ic_chevron"
+        app:tint="@color/text_secondary" />
+
+</LinearLayout>

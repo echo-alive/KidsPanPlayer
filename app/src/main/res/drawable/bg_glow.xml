@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  全屏底色：近黑打底，左上角一团很淡的暖光、右上角一点冷光。
+  纯黑加一层光，画面才有纵深，不是一块死板的黑。
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#FF040406" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:endColor="#00000000"
+                android:startColor="?attr/kpGlowA"
+                android:type="linear" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="45"
+                android:endColor="#00000000"
+                android:startColor="?attr/kpGlowB"
+                android:type="linear" />
+        </shape>
+    </item>
+</layer-list>

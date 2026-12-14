@@ -1,0 +1,1082 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_glow"
+    android:fillViewport="true"
+    android:fadeScrollbars="false"
+    android:scrollbarStyle="outsideOverlay"
+    android:scrollbars="vertical" xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="@dimen/page_h"
+        android:paddingTop="@dimen/page_top"
+        android:paddingRight="@dimen/page_h"
+        android:paddingBottom="@dimen/page_bottom">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="@dimen/icon_box"
+                android:layout_height="@dimen/icon_box"
+                android:background="@drawable/bg_icon_square"
+                android:padding="@dimen/icon_pad"
+                android:src="@drawable/ic_lock"
+                app:tint="?attr/kpAccent" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_marginLeft="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="家长设置"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/head_title" />
+
+                <TextView
+                    android:id="@+id/tvAccount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="账号状态：未登录"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/kv_desc" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap_l"
+            android:layout_marginBottom="8dp"
+            android:letterSpacing="0.12"
+            android:text="观看时长"
+            android:textColor="@color/text_tertiary"
+            android:textSize="@dimen/section_text" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/row_pad_h"
+            android:paddingTop="@dimen/row_pad_v"
+            android:paddingRight="@dimen/row_pad_h"
+            android:paddingBottom="@dimen/row_pad_v">
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="限制方式"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/kv_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="只看一集：播完自动结束；每天限时：打开就开始计时。"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/kv_desc" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnModeSingle"
+                    style="@style/KidsButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:layout_marginRight="8dp"
+                    android:text="只看一集" />
+                <Button
+                    android:id="@+id/btnModeTime"
+                    style="@style/KidsButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="每天限时" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                    android:id="@+id/tvModeDesc"
+                android:text="只看一集，播完就结束"
+                android:textColor="@color/text_secondary"
+                android:textSize="@dimen/kv_desc" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/row_pad_h"
+            android:paddingTop="@dimen/row_pad_v"
+            android:paddingRight="@dimen/row_pad_h"
+            android:paddingBottom="@dimen/row_pad_v">
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="单次时长"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/kv_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="每次打开后最多能看多久（「每天限时」模式下生效）"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/kv_desc" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnLimitMinus"
+                    style="@style/KidsButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="−" />
+
+                <TextView
+                    android:id="@+id/tvLimitMin"
+                    android:layout_width="120dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:singleLine="true"
+                    android:text="20 分钟"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/kv_title" />
+
+                <Button
+                    android:id="@+id/btnLimitPlus"
+                    style="@style/KidsButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="＋" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/row_pad_h"
+            android:paddingTop="@dimen/row_pad_v"
+            android:paddingRight="@dimen/row_pad_h"
+            android:paddingBottom="@dimen/row_pad_v">
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="每日总时长"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/kv_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="一天累计的硬上限，到点当天就不能再看；设为 0 表示不限"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/kv_desc" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnDailyMinus"
+                    style="@style/KidsButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="−" />
+
+                <TextView
+                    android:id="@+id/tvDailyMin"
+                    android:layout_width="120dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:singleLine="true"
+                    android:text="60 分钟"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/kv_title" />
+
+                <Button
+                    android:id="@+id/btnDailyPlus"
+                    style="@style/KidsButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="＋" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/row_pad_h"
+            android:paddingTop="@dimen/row_pad_v"
+            android:paddingRight="@dimen/row_pad_h"
+            android:paddingBottom="@dimen/row_pad_v">
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="休息间隔"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/kv_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="看完之后要隔多久才能再看；设为 0 表示不锁"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/kv_desc" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnCoolMinus"
+                    style="@style/KidsButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="−" />
+
+                <TextView
+                    android:id="@+id/tvCoolMin"
+                    android:layout_width="120dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:singleLine="true"
+                    android:text="15 分钟"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/kv_title" />
+
+                <Button
+                    android:id="@+id/btnCoolPlus"
+                    style="@style/KidsButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="＋" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap_l"
+            android:layout_marginBottom="8dp"
+            android:letterSpacing="0.12"
+            android:text="看什么"
+            android:textColor="@color/text_tertiary"
+            android:textSize="@dimen/section_text" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/row_pad_h"
+            android:paddingTop="@dimen/row_pad_v"
+            android:paddingRight="@dimen/row_pad_h"
+            android:paddingBottom="@dimen/row_pad_v">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="百度网盘目录"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/kv_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="绑一个放着动画的文件夹，孩子只在这个范围里逛"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/kv_desc" />
+            </LinearLayout>
+                <Button
+                    android:id="@+id/btnPickRoot"
+                    style="@style/KidsButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="选择" />
+                <Button
+                    android:id="@+id/btnClearRoot"
+                    style="@style/KidsButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="清除" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvRootDir"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:ellipsize="middle"
+                android:singleLine="true"
+                android:text="/"
+                android:textColor="@color/text_tertiary"
+                android:textSize="@dimen/kv_desc" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/row_pad_h"
+            android:paddingTop="@dimen/row_pad_v"
+            android:paddingRight="@dimen/row_pad_h"
+            android:paddingBottom="@dimen/row_pad_v">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="夸克网盘目录"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/kv_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="夸克里放的动画也能看"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/kv_desc" />
+            </LinearLayout>
+                <Button
+                    android:id="@+id/btnPickQuark"
+                    style="@style/KidsButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="选择" />
+                <Button
+                    android:id="@+id/btnClearQuark"
+                    style="@style/KidsButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="清除" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvQuarkDir"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:ellipsize="middle"
+                android:singleLine="true"
+                android:text="/"
+                android:textColor="@color/text_tertiary"
+                android:textSize="@dimen/kv_desc" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/row_pad_h"
+            android:paddingTop="@dimen/row_pad_v"
+            android:paddingRight="@dimen/row_pad_h"
+            android:paddingBottom="@dimen/row_pad_v">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="本地 / U 盘目录"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/kv_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="插上 U 盘后，在系统选择器里选那个盘"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/kv_desc" />
+            </LinearLayout>
+                <Button
+                    android:id="@+id/btnPickLocal"
+                    style="@style/KidsButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="选择" />
+                <Button
+                    android:id="@+id/btnClearLocal"
+                    style="@style/KidsButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="清除" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvLocalDir"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:ellipsize="middle"
+                android:singleLine="true"
+                android:text="/"
+                android:textColor="@color/text_tertiary"
+                android:textSize="@dimen/kv_desc" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap_l"
+            android:layout_marginBottom="8dp"
+            android:letterSpacing="0.12"
+            android:text="本机"
+            android:textColor="@color/text_tertiary"
+            android:textSize="@dimen/section_text" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/row_pad_h"
+            android:paddingTop="@dimen/row_pad_v"
+            android:paddingRight="@dimen/row_pad_h"
+            android:paddingBottom="@dimen/row_pad_v">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="存储权限"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/kv_title" />
+
+                <TextView
+                    android:id="@+id/tvPermState"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="没授权时，首页封面和本机视频扫描都会拿不到"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/kv_desc" />
+            </LinearLayout>
+                <Button
+                    android:id="@+id/btnPerm"
+                    style="@style/KidsButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="去授权" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/row_pad_h"
+            android:paddingTop="@dimen/row_pad_v"
+            android:paddingRight="@dimen/row_pad_h"
+            android:paddingBottom="@dimen/row_pad_v">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="找不到视频时"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/kv_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="扫一遍本机存储，看看视频到底在不在设备里"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/kv_desc" />
+            </LinearLayout>
+                <Button
+                    android:id="@+id/btnScanVideos"
+                    style="@style/KidsButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="扫描视频" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap_l"
+            android:layout_marginBottom="8dp"
+            android:letterSpacing="0.12"
+            android:text="首页布局"
+            android:textColor="@color/text_tertiary"
+            android:textSize="@dimen/section_text" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/row_pad_h"
+            android:paddingTop="@dimen/row_pad_v"
+            android:paddingRight="@dimen/row_pad_h"
+            android:paddingBottom="@dimen/row_pad_v">
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="三种摆法"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/kv_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="换的是整个首页的结构，不是颜色。选中立刻生效。"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/kv_desc" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnLayout0"
+                    style="@style/KidsButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:layout_marginRight="8dp"
+                    android:text="影院" />
+                <Button
+                    android:id="@+id/btnLayout1"
+                    style="@style/KidsButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:layout_marginRight="8dp"
+                    android:text="磁贴" />
+                <Button
+                    android:id="@+id/btnLayout2"
+                    style="@style/KidsButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="清单" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap_l"
+            android:layout_marginBottom="8dp"
+            android:letterSpacing="0.12"
+            android:text="主题配色"
+            android:textColor="@color/text_tertiary"
+            android:textSize="@dimen/section_text" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/row_pad_h"
+            android:paddingTop="@dimen/row_pad_v"
+            android:paddingRight="@dimen/row_pad_h"
+            android:paddingBottom="@dimen/row_pad_v">
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="四套配色"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/kv_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="只换主色和背景气氛，布局不变。选中立刻生效。"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/kv_desc" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnTheme0"
+                    style="@style/KidsButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:layout_marginRight="6dp"
+                    android:text="暖夜" />
+                <Button
+                    android:id="@+id/btnTheme1"
+                    style="@style/KidsButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:layout_marginRight="6dp"
+                    android:text="薄荷" />
+                <Button
+                    android:id="@+id/btnTheme2"
+                    style="@style/KidsButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:layout_marginRight="6dp"
+                    android:text="海洋" />
+                <Button
+                    android:id="@+id/btnTheme3"
+                    style="@style/KidsButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="糖果" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap_l"
+            android:layout_marginBottom="8dp"
+            android:letterSpacing="0.12"
+            android:text="画面模式"
+            android:textColor="@color/text_tertiary"
+            android:textSize="@dimen/section_text" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/row_pad_h"
+            android:paddingTop="@dimen/row_pad_v"
+            android:paddingRight="@dimen/row_pad_h"
+            android:paddingBottom="@dimen/row_pad_v">
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="播放渲染方式"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/kv_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="默认最省电，一般都用它；画面出现花屏、压扁、左右两份时换成兼容。对所有视频生效。"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/kv_desc" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnRender0"
+                    style="@style/KidsButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:layout_marginRight="8dp"
+                    android:text="默认" />
+                <Button
+                    android:id="@+id/btnRender1"
+                    style="@style/KidsButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="兼容" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap_l"
+            android:layout_marginBottom="8dp"
+            android:letterSpacing="0.12"
+            android:text="账号"
+            android:textColor="@color/text_tertiary"
+            android:textSize="@dimen/section_text" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/row_pad_h"
+            android:paddingTop="@dimen/row_pad_v"
+            android:paddingRight="@dimen/row_pad_h"
+            android:paddingBottom="@dimen/row_pad_v">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="百度网盘"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/kv_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="用手机百度网盘 App 扫码登录"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/kv_desc" />
+            </LinearLayout>
+                <Button
+                    android:id="@+id/btnLogoutPan"
+                    style="@style/KidsButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="退出" />
+                <Button
+                    android:id="@+id/btnLogin"
+                    style="@style/KidsButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="扫码登录" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/row_pad_h"
+            android:paddingTop="@dimen/row_pad_v"
+            android:paddingRight="@dimen/row_pad_h"
+            android:paddingBottom="@dimen/row_pad_v">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="夸克网盘"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/kv_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="用手机夸克 App 扫码登录"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/kv_desc" />
+            </LinearLayout>
+                <Button
+                    android:id="@+id/btnLogoutQuark"
+                    style="@style/KidsButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="退出" />
+                <Button
+                    android:id="@+id/btnLoginQuark"
+                    style="@style/KidsButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="扫码登录" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView
+            android:id="@+id/tvQuarkState"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:paddingLeft="@dimen/row_pad_h"
+            android:paddingRight="@dimen/row_pad_h"
+            android:text="未登录"
+            android:textColor="@color/text_tertiary"
+            android:textSize="@dimen/kv_desc" />
+
+        <TextView
+            android:id="@+id/tvLoginState"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingLeft="@dimen/row_pad_h"
+            android:paddingRight="@dimen/row_pad_h"
+            android:text="用手机百度网盘 App 扫码登录"
+            android:textColor="@color/text_tertiary"
+            android:textSize="@dimen/kv_desc" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap_l"
+            android:layout_marginBottom="8dp"
+            android:letterSpacing="0.12"
+            android:text="其他"
+            android:textColor="@color/text_tertiary"
+            android:textSize="@dimen/section_text" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/row_pad_h"
+            android:paddingTop="@dimen/row_pad_v"
+            android:paddingRight="@dimen/row_pad_h"
+            android:paddingBottom="@dimen/row_pad_v">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnChangePin"
+                    style="@style/KidsButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:layout_marginRight="8dp"
+                    android:layout_weight="1"
+                    android:text="修改密码" />
+
+                <Button
+                    android:id="@+id/btnClearData"
+                    style="@style/KidsButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="清空观看记录" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnCheckUpdate"
+                    style="@style/KidsButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="检查更新" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvVersion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:textColor="@color/text_tertiary"
+                android:textSize="@dimen/kv_desc" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnFactoryReset"
+                    style="@style/KidsButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:layout_marginRight="8dp"
+                    android:layout_weight="1"
+                    android:text="恢复初始状态" />
+
+                <Button
+                    android:id="@+id/btnBack"
+                    style="@style/KidsButton.Accent"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="返回" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="设置改完自动保存，按返回键回到首页"
+            android:textColor="@color/text_tertiary"
+            android:textSize="@dimen/kv_desc" />
+    </LinearLayout>
+</ScrollView>

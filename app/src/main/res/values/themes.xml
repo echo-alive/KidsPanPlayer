@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.KidsPan" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorAccent">@color/accent</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <!-- 默认主题：暖夜（暖黄） -->
+        <item name="kpAccent">@color/accent</item>
+        <item name="kpAccentSoft">@color/accent_soft2</item>
+        <item name="kpAccentDeep">@color/accent_deep</item>
+        <item name="kpGlowA">#1AFFC84D</item>
+        <item name="kpGlowB">#0F7CC7FF</item>
+    </style>
+
+    <!-- 主题一：暖夜（暖黄），就是默认这套 -->
+    <style name="Theme.KidsPan.Warm" parent="Theme.KidsPan">
+        <item name="android:windowBackground">@color/bg</item>
+    </style>
+
+    <!-- 主题二：薄荷（青绿） -->
+    <style name="Theme.KidsPan.Mint" parent="Theme.KidsPan">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="colorPrimary">@color/mint</item>
+        <item name="colorAccent">@color/mint</item>
+        <item name="kpAccent">@color/mint</item>
+        <item name="kpAccentSoft">#2663E6BE</item>
+        <item name="kpAccentDeep">#FF3FC9A0</item>
+        <item name="kpGlowA">#1A63E6BE</item>
+        <item name="kpGlowB">#0F7CC7FF</item>
+    </style>
+
+    <!-- 主题三：海洋（天蓝） -->
+    <style name="Theme.KidsPan.Ocean" parent="Theme.KidsPan">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="colorPrimary">@color/sky</item>
+        <item name="colorAccent">@color/sky</item>
+        <item name="kpAccent">@color/sky</item>
+        <item name="kpAccentSoft">#267CC7FF</item>
+        <item name="kpAccentDeep">#FF4FA8F0</item>
+        <item name="kpGlowA">#1A7CC7FF</item>
+        <item name="kpGlowB">#0F63E6BE</item>
+    </style>
+
+    <!-- 主题四：糖果（粉） -->
+    <style name="Theme.KidsPan.Candy" parent="Theme.KidsPan">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="colorPrimary">@color/pink</item>
+        <item name="colorAccent">@color/pink</item>
+        <item name="kpAccent">@color/pink</item>
+        <item name="kpAccentSoft">#26FF9DB3</item>
+        <item name="kpAccentDeep">#FFF07A94</item>
+        <item name="kpGlowA">#1AFF9DB3</item>
+        <item name="kpGlowB">#0F9D8CFF</item>
+    </style>
+
+    <style name="Theme.KidsPan.Fullscreen" parent="Theme.KidsPan">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+    </style>
+
+    <!-- 页面上普通按钮：胶囊形，遥控器聚焦时描边亮起来 -->
+    <style name="KidsButton" parent="Widget.AppCompat.Button.Borderless">
+        <item name="android:background">@drawable/bg_button</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">@dimen/btn_text</item>
+        <item name="android:letterSpacing">0.02</item>
+        <item name="android:minWidth">@dimen/btn_min_w</item>
+        <item name="android:minHeight">@dimen/btn_min_h</item>
+        <item name="android:paddingLeft">@dimen/btn_pad_h</item>
+        <item name="android:paddingRight">@dimen/btn_pad_h</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+    <style name="KidsButton.Accent" parent="KidsButton">
+        <item name="android:background">@drawable/bg_button_accent</item>
+        <item name="android:textColor">#FF141821</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- 播放页控制条上的小胶囊按钮 -->
+    <style name="KidsButton.Small" parent="KidsButton">
+        <item name="android:minWidth">@dimen/bar_btn_w</item>
+        <item name="android:paddingLeft">@dimen/bar_btn_pad_h</item>
+        <item name="android:paddingRight">@dimen/bar_btn_pad_h</item>
+        <item name="android:minHeight">@dimen/bar_btn_h</item>
+    </style>
+
+    <style name="KidsButton.Small.Accent" parent="KidsButton.Accent">
+        <item name="android:minWidth">@dimen/bar_btn_w</item>
+        <item name="android:paddingLeft">@dimen/bar_btn_pad_h</item>
+        <item name="android:paddingRight">@dimen/bar_btn_pad_h</item>
+        <item name="android:minHeight">@dimen/bar_btn_h</item>
+    </style>
+
+    <!-- 播放页圆形图标按钮 -->
+    <style name="PlayIconButton">
+        <item name="android:background">@drawable/bg_glyph_button</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:focusable">true</item>
+        <item name="android:focusableInTouchMode">true</item>
+        <item name="android:contentDescription">播放控制</item>
+    </style>
+
+</resources>

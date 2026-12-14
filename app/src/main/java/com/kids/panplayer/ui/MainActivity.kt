@@ -1,0 +1,631 @@
+package com.kids.panplayer.ui
+
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.view.View
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.kids.panplayer.R
+import com.kids.panplayer.data.LocalFiles
+import com.kids.panplayer.data.PlaylistHolder
+import com.kids.panplayer.data.Prefs
+import com.kids.panplayer.data.Quark
+import com.kids.panplayer.data.SourceManager
+import com.kids.panplayer.data.WatchLog
+import com.kids.panplayer.data.isPoster
+import com.kids.panplayer.data.isVideo
+import com.kids.panplayer.data.naturalCompare
+import com.kids.panplayer.data.toEpisode
+import com.kids.panplayer.databinding.ActivityMainBinding
+import com.kids.panplayer.util.KidTalk
+import com.kids.panplayer.util.Thumb
+import com.kids.panplayer.util.ThemeKit
+import com.kids.panplayer.util.focusFirst
+import com.kids.panplayer.util.focusAllClickable
+import com.kids.panplayer.util.focusFx
+import com.kids.panplayer.util.formatClock
+import com.kids.panplayer.util.toast
+import kotlinx.coroutines.launch
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+    private lateinit var prefs: Prefs
+    private var boundLayout = Prefs.LAYOUT_CINEMA
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // 必须在 super 之前定主题，晚一步界面就按旧配色建好了
+        ThemeKit.apply(this)
+        super.onCreate(savedInstanceState)
+        prefs = Prefs.get(this)
+        // 三套首页布局：影院（大封面）/ 磁贴（宫格）/ 清单（列表）。
+        // 三份 XML 的控件 id 完全一致，所以 bind 之后业务代码不用改一行。
+        val layoutRes = when (prefs.homeLayout) {
+            Prefs.LAYOUT_GRID -> R.layout.activity_main_grid
+            Prefs.LAYOUT_LIST -> R.layout.activity_main_list
+            else -> R.layout.activity_main
+        }
+        // 兜底：万一某套布局和绑定对不上（缺 id / 控件类型不一致），
+        // 直接退回影院版，绝不让首页崩掉。
+        binding = try {
+            ActivityMainBinding.bind(layoutInflater.inflate(layoutRes, null))
+        } catch (e: Throwable) {
+            prefs.homeLayout = Prefs.LAYOUT_CINEMA
+            ActivityMainBinding.bind(layoutInflater.inflate(R.layout.activity_main, null))
+        }
+        setContentView(binding.root)
+        // 遥控器：凡是能点的都要能被选中
+        binding.root.focusAllClickable()
+        boundLayout = prefs.homeLayout
+
+        binding.cardContinue.focusFx()
+        binding.cardBrowse.focusFx()
+        binding.cardLocal.focusFx()
+        binding.cardQuark.focusFx()
+        binding.cardSettings.focusFx()
+        binding.btnUnlock.focusFx()
+
+        binding.cardContinue.setOnClickListener { openContinue() }
+        binding.cardBrowse.setOnClickListener {
+            if (requireLogin()) startActivity(Intent(this, BrowseActivity::class.java))
+        }
+        binding.cardLocal.setOnClickListener {
+            if (!LocalFiles.hasRoot(this)) {
+                toast("本地目录还没设置，请家长在「家长设置 → 目录」里选一个")
+                return@setOnClickListener
+            }
+            openLocal()
+        }
+        binding.cardQuark.setOnClickListener {
+            if (prefs.quarkLogged()) {
+                startActivity(
+                    Intent(this, BrowseActivity::class.java).putExtra("quark", true)
+                )
+            } else {
+                // 没登录先扫码，扫码成功回到首页再看
+                startActivity(Intent(this, QuarkWebLoginActivity::class.java))
+            }
+        }
+        binding.cardSettings.setOnClickListener {
+            PinDialog(this, "家长验证") {
+                startActivity(
+                    Intent(this, SettingsActivity::class.java).putExtra("no_pin", true)
+                )
+            }.show()
+        }
+        binding.btnUnlock.setOnClickListener {
+            PinDialog(this, "家长验证") {
+                WatchLog.clearLock(this)
+                refresh()
+            }.show()
+        }
+        binding.btnRefresh.focusFx()
+        binding.btnRefresh.setOnClickListener { refreshPosters() }
+
+        ensureReadPermission()
+    }
+
+    /**
+     * 老盒子（Android 6~12）用"直接读路径"的方式打开 U 盘时，需要存储权限。
+     * 新系统走系统目录选择器，不需要这个权限，所以失败了也不影响使用。
+     */
+    private fun ensureReadPermission() {
+        val v = android.os.Build.VERSION.SDK_INT
+        if (v < 23 || v > 32) return
+        val ok = androidx.core.content.ContextCompat.checkSelfPermission(
+            this, android.Manifest.permission.READ_EXTERNAL_STORAGE
+        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (ok) return
+        try {
+            androidx.core.app.ActivityCompat.requestPermissions(
+                this, arrayOf(android.Manifest.permission.READ_EXTERNAL_STORAGE), REQ_READ
+            )
+        } catch (e: Exception) {
+            // 有些电视盒子把权限弹窗裁掉了，忽略即可
+        }
+    }
+
+    /** 封面抓取策略升级过：老缓存里的失败标记会让首页一直空着，升级后清一次 */
+    private fun migrateCoverCache() {
+        if (prefs.coverCacheVer >= 3) return
+        Thumb.clear(this)
+        prefs.coverCacheVer = 3
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // 家长在设置里换了首页布局，回来时重建一次
+        migrateCoverCache()
+        if (boundLayout != prefs.homeLayout) {
+            recreate()
+            return
+        }
+        refresh()
+    }
+
+    private fun refresh() {
+        val played = WatchLog.playedTodayMinutes(this)
+        val daily = prefs.dailyMinutes
+        binding.tvStatus.text = if (daily > 0) {
+            "今天已看 $played 分钟 · 还能看 ${(daily - played).coerceAtLeast(0)} 分钟"
+        } else {
+            "今天已看 $played 分钟 · 没有每日上限"
+        }
+
+        // 今日额度条 + 右侧额度卡的大字
+        val left = (daily - played).coerceAtLeast(0)
+        if (daily > 0) {
+            binding.pbDaily.visibility = View.VISIBLE
+            binding.pbDaily.progress = (played * 100 / daily).coerceIn(0, 100)
+            binding.tvToday.text =
+                if (left <= 0) "今天看够啦" else "还能看 " + left + " 分钟"
+            binding.tvTodaySub.text = "已看 " + played + " 分钟 / 每天 " + daily + " 分钟"
+        } else {
+            binding.pbDaily.visibility = View.GONE
+            binding.tvToday.text = "今天不限时"
+            binding.tvTodaySub.text = "已看 " + played + " 分钟"
+        }
+
+        binding.tvMode.text = if (prefs.mode == Prefs.MODE_SINGLE) {
+            "只放一集"
+        } else {
+            "每次 ${prefs.limitMinutes} 分钟"
+        }
+
+        if (WatchLog.isLocked(this)) {
+            val left = (WatchLog.lockUntil(this) - System.currentTimeMillis()) / 60000L + 1
+            binding.lockedPanel.visibility = View.VISIBLE
+            binding.tvLockSub.text = KidTalk.waitLine(left.toInt())
+            binding.ivLockMascot.setImageResource(
+                if (KidTalk.isNight()) R.drawable.mascot_sleep else R.drawable.mascot_play
+            )
+            binding.btnUnlock.requestFocus()
+        } else {
+            binding.lockedPanel.visibility = View.GONE
+        }
+
+        renderPins()
+        refreshContinueCard()
+        refreshSourceCards()
+        loadHeroCover()
+
+        // 遥控器进来就要有落点：优先「继续观看」，没片子可看就给百度入口
+        if (binding.lockedPanel.visibility != View.VISIBLE &&
+            !binding.cardContinue.hasFocus() && !binding.cardBrowse.hasFocus()
+        ) {
+            focusFirst(binding.cardContinue, binding.cardBrowse, binding.cardSettings)
+        }
+    }
+
+    /**
+     * 首页「快捷入口」：家长在浏览页长按文件夹置顶的条目。
+     * 点一下直接进到那个文件夹，不用一层层翻。
+     */
+    private var pinsSignature = ""
+
+    private fun renderPins() {
+        val pins = prefs.pinEntries()
+        val sig = pins.joinToString("|")
+        binding.pinSection.visibility = if (pins.isEmpty()) View.GONE else View.VISIBLE
+        if (sig == pinsSignature && binding.rvPins.adapter != null) return
+        pinsSignature = sig
+        if (pins.isEmpty()) {
+            binding.rvPins.adapter = null
+            return
+        }
+        binding.rvPins.layoutManager =
+            LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        binding.rvPins.adapter = PinAdapter(
+            pins,
+            label = { prefs.pinLabel(it) },
+            onClick = { openPin(it) },
+            onLongClick = { askRemovePin(it) }
+        )
+    }
+
+    private fun openPin(key: String) {
+        val target = prefs.pinTarget(key)
+        if (target.isBlank()) {
+            toast("这个快捷入口已经失效，重新置顶一次吧")
+            return
+        }
+        if (prefs.pinIsQuark(key)) {
+            if (!prefs.quarkLogged()) {
+                toast("先登录夸克网盘")
+                startActivity(Intent(this, QuarkWebLoginActivity::class.java))
+                return
+            }
+            startActivity(
+                Intent(this, BrowseActivity::class.java)
+                    .putExtra("quark", true)
+                    .putExtra("start", target)
+                    .putExtra("start_name", prefs.pinLabel(key))
+            )
+            return
+        }
+        if (!prefs.pinIsLocal(key) && !requireLogin()) return
+        val intent = Intent(this, BrowseActivity::class.java)
+            .putExtra("start", target)
+            .putExtra("start_name", prefs.pinLabel(key))
+        if (prefs.pinIsLocal(key)) intent.putExtra("local", true)
+        startActivity(intent)
+    }
+
+    private fun askRemovePin(key: String) {
+        AlertDialog.Builder(this)
+            .setTitle("从首页移除「" + prefs.pinLabel(key) + "」？")
+            .setItems(arrayOf("移除", "取消")) { _, which ->
+                if (which == 0) {
+                    prefs.removePin(key)
+                    renderPins()
+                    toast("已从快捷入口移除")
+                }
+            }
+            .show()
+    }
+
+    /** 一键刷新：重新列网盘绑定目录，找 poster 并强制刷新封面缓存 */
+    private fun refreshPosters() {
+        if (isFinishing || isDestroyed) return
+        toast("正在刷新封面…")
+        lifecycleScope.launch {
+            var found = 0
+            if (prefs.hasAccount() && prefs.panBound()) {
+                found += runCatching { refreshPanPoster(prefs.rootDir) }.getOrDefault(0)
+            }
+            if (prefs.quarkBound()) {
+                found += runCatching { refreshQuarkPoster(prefs.quarkRootFid) }.getOrDefault(0)
+            }
+            loadHeroCover()
+            toast(if (found > 0) "封面已更新" else "绑定目录里没找到海报图")
+        }
+    }
+
+    private suspend fun refreshPanPoster(dir: String): Int {
+        val files = SourceManager.get(this).list(dir)
+        val poster = files.firstOrNull { it.isPoster() } ?: return 0
+        val src = SourceManager.get(this).playUrl(poster.fsId, poster.path)
+        val headers = LinkedHashMap<String, String>().apply {
+            put("User-Agent", "pan.baidu.com")
+            put("Referer", "https://pan.baidu.com/disk/home")
+            if (prefs.cookieRaw.isNotBlank()) put("Cookie", prefs.cookieRaw)
+        }
+        val key = Thumb.dirKey(dir)
+        Thumb.load(
+            this, Thumb.Source.RemoteImage(src.url, headers, key),
+            force = true, overrideKey = key
+        ) { bmp ->
+            if (bmp != null) loadHeroCover()
+        }
+        return 1
+    }
+
+    private suspend fun refreshQuarkPoster(fid: String): Int {
+        val files = Quark.list(prefs.quarkCookie, fid)
+        val poster = files.firstOrNull { it.isPoster() } ?: return 0
+        val src = Quark.playUrl(prefs.quarkCookie, poster.path)
+        val headers = LinkedHashMap<String, String>().apply {
+            put("User-Agent", QUARK_UA)
+            put("Referer", "https://pan.quark.cn/")
+            if (prefs.quarkCookie.isNotBlank()) put("Cookie", prefs.quarkCookie)
+        }
+        val key = Thumb.dirKey(fid)
+        Thumb.load(
+            this, Thumb.Source.RemoteImage(src.url, headers, key),
+            force = true, overrideKey = key
+        ) { bmp ->
+            if (bmp != null) loadHeroCover()
+        }
+        return 1
+    }
+
+    private fun refreshContinueCard() {
+        when {
+            !prefs.hasAccount() && !prefs.lastLocal -> {
+                binding.tvContinueTitle.text = "先扫码登录百度网盘"
+                binding.tvContinueSub.text = "点这里，用手机百度网盘 App 扫一下"
+            }
+            prefs.lastPath.isBlank() -> {
+                binding.tvContinueTitle.text = "选择动画"
+                binding.tvContinueSub.text = "第一次用？先挑一个放着动画的文件夹"
+            }
+            else -> {
+                val where = when {
+                    prefs.lastLocal -> "本地"
+                    prefs.lastQuark -> "夸克"
+                    else -> "云盘"
+                }
+                binding.tvContinueTitle.text = "继续看 · " + prefs.lastTitle
+                val pos = WatchLog.progress(this, prefs.lastPath)
+                binding.tvContinueSub.text = buildString {
+                    append(where)
+                    append(if (pos > 0) " · 上次停在 " + formatClock(pos) else " · 从头开始")
+                }
+            }
+        }
+    }
+
+    /**
+     * 首页大卡封面：抓上次播放视频的首帧当海报。
+     * 本地直接读文件，网盘走上次存下来的直链（会过期，过期就退回落色块）。
+     */
+    private var triedFreshLink = false
+
+    private fun loadHeroCover() {
+        binding.ivHero.setImageDrawable(null)
+        binding.ivHeroIcon.visibility = View.VISIBLE
+        if (prefs.lastPath.isBlank()) return
+
+        // 优先用上次播放所在文件夹的海报（进过该目录时已按目录路径缓存）；
+        // 没有海报再退回抓视频首帧。
+        val folder = prefs.lastFolder
+        if (folder.isNotBlank()) {
+            Thumb.loadCached(this, Thumb.dirKey(folder)) { poster ->
+                if (isFinishing || isDestroyed) return@loadCached
+                if (poster != null) { showHero(poster); return@loadCached }
+                loadVideoCover()
+            }
+            return
+        }
+        loadVideoCover()
+    }
+
+    /** 抓上次播放视频的首帧当海报兜底 */
+    private fun loadVideoCover() {
+        val src = Thumb.sourceForLast(this) ?: return
+        Thumb.peek(Thumb.keyOf(src))?.let {
+            showHero(it)
+            return
+        }
+        Thumb.load(this, src) { bmp ->
+            if (bmp != null) showHero(bmp) else retryWithFreshLink()
+        }
+    }
+
+    /**
+     * 网盘直链一般几小时就过期，首页抓不到封面最常见就是这个原因。
+     * 用上次播放记下的文件 id 重新换一条直链，再抓一次。
+     */
+    private fun retryWithFreshLink() {
+        if (triedFreshLink || prefs.lastLocal || prefs.lastQuark) return
+        if (prefs.lastFsId <= 0L) return
+        triedFreshLink = true
+        lifecycleScope.launch {
+            val fresh = runCatching {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    com.kids.panplayer.data.SourceManager.get(this@MainActivity)
+                        .playUrl(prefs.lastFsId, prefs.lastPath)
+                }
+            }.getOrNull() ?: return@launch
+            prefs.lastDlink = fresh.url
+            val src = Thumb.sourceForLast(this@MainActivity) ?: return@launch
+            Thumb.load(this@MainActivity, src, force = true) { bmp ->
+                if (bmp != null) showHero(bmp)
+            }
+        }
+    }
+
+    private fun showHero(bmp: android.graphics.Bitmap?) {
+        if (isFinishing || isDestroyed) return
+        if (bmp == null) {
+            binding.ivHero.setImageDrawable(null)
+            binding.ivHeroIcon.visibility = View.VISIBLE
+            return
+        }
+        // 自己裁圆角：有些电视的 clipToOutline 不生效，封面会露成直角
+        binding.ivHero.setImageDrawable(
+            androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
+                .create(resources, bmp).apply { cornerRadius = dp(30) }
+        )
+        binding.ivHeroIcon.visibility = View.GONE
+    }
+
+    private fun dp(v: Int): Float = v * resources.displayMetrics.density
+
+    private fun refreshSourceCards() {
+        binding.tvBrowseSub.text = when {
+            !prefs.hasAccount() -> "未登录 · 点这里扫码"
+            prefs.panBound() -> "动画目录：" + prefs.panRootName.ifBlank {
+                prefs.rootDir.substringAfterLast('/')
+            }
+            else -> "还没绑定目录 · 家长可在设置里绑定"
+        }
+        binding.tvQuarkSub.text = when {
+            !prefs.quarkLogged() -> "未登录 · 点这里扫码"
+            prefs.quarkBound() -> "动画目录：" + prefs.quarkRootName.ifBlank {
+                prefs.quarkRootPath.ifBlank { "已绑定目录" }
+            }
+            else -> "还没绑定目录 · 家长可在设置里绑定"
+        }
+        binding.tvLocalSub.text = if (LocalFiles.hasRoot(this)) {
+            "已选：" + LocalFiles.rootName(this)
+        } else {
+            "还没选目录 · 家长在设置里选（U 盘也行）"
+        }
+        binding.tvSettingsSub.text = if (prefs.pin.isBlank() || prefs.pin == "0000") {
+            "默认密码 0000"
+        } else {
+            "需要密码"
+        }
+    }
+
+    private fun requireLogin(): Boolean {
+        if (prefs.hasAccount()) return true
+        toast("先扫码登录一下网盘吧")
+        startActivity(Intent(this, LoginActivity::class.java))
+        return false
+    }
+
+    // ---------------- 本地 / U 盘 ----------------
+
+    private fun openLocal() {
+        if (!LocalFiles.hasRoot(this)) {
+            pickTree()
+            return
+        }
+        try {
+            startActivity(Intent(this, BrowseActivity::class.java).putExtra("local", true))
+        } catch (e: Exception) {
+            toast("打开失败：" + (e.message ?: "未知错误"))
+        }
+    }
+
+    private fun pickTree() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
+            addFlags(
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                    Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+            )
+        }
+        try {
+            startActivityForResult(intent, REQ_TREE)
+        } catch (e: android.content.ActivityNotFoundException) {
+            fallbackToPath()
+        } catch (e: Exception) {
+            toast("这台设备没有文件选择器，无法选择目录")
+        }
+    }
+
+    /**
+     * 老电视盒子常常没有系统文件选择器（DocumentsUI），
+     * 这时改成直接读路径：优先挑一个 U 盘挂载点，没有就用内置存储。
+     */
+    private fun fallbackToPath() {
+        val usb = LocalFiles.usbVolumes()
+        val target = usb.firstOrNull() ?: "/storage/emulated/0"
+        LocalFiles.savePathRoot(this, target)
+        toast("没有系统目录选择器，改用路径：" + target)
+        refresh()
+        startActivity(Intent(this, BrowseActivity::class.java).putExtra("local", true))
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_TREE || resultCode != Activity.RESULT_OK) return
+        val uri: Uri = data?.data ?: return
+        if (!LocalFiles.saveRoot(this, uri)) {
+            toast("没拿到这个目录的读取权限")
+            return
+        }
+        if (LocalFiles.rootDocId(this).isNullOrBlank()) {
+            toast("这个目录的地址解析不出来：" + LocalFiles.rawUri(this))
+            return
+        }
+        toast("已选中：" + LocalFiles.rootName(this))
+        refresh()
+        startActivity(Intent(this, BrowseActivity::class.java).putExtra("local", true))
+    }
+
+    // ---------------- 继续观看 ----------------
+
+    private fun openContinue() {
+        if (WatchLog.isLocked(this)) {
+            toast("现在还在休息时间")
+            return
+        }
+
+        val folder = prefs.lastFolder
+        val path = prefs.lastPath
+        if (folder.isBlank() || path.isBlank()) {
+            if (prefs.hasAccount()) {
+                startActivity(Intent(this, BrowseActivity::class.java))
+            } else {
+                requireLogin()
+            }
+            return
+        }
+
+        if (prefs.lastLocal) {
+            openContinueLocal(folder, path)
+            return
+        }
+
+        if (prefs.lastQuark) {
+            openContinueQuark(folder, path)
+            return
+        }
+
+        if (!requireLogin()) return
+
+        lifecycleScope.launch {
+            try {
+                val all = SourceManager.get(this@MainActivity).list(folder)
+                val episodes = all.filter { it.isVideo() }
+                    .sortedWith(Comparator { a, b -> naturalCompare(a.name, b.name) })
+                    .map { it.toEpisode() }
+                if (episodes.isEmpty()) {
+                    toast("这个文件夹里已经没有视频了")
+                    startActivity(Intent(this@MainActivity, BrowseActivity::class.java))
+                    return@launch
+                }
+                val index = episodes.indexOfFirst { it.path == path }.coerceAtLeast(0)
+                PlaylistHolder.set(folder, episodes, index, false)
+                startActivity(Intent(this@MainActivity, PlayerActivity::class.java))
+            } catch (e: Exception) {
+                toast("打开失败：" + (e.message ?: "未知错误"))
+            }
+        }
+    }
+
+    private fun openContinueQuark(folder: String, path: String) {
+        if (!prefs.quarkLogged()) {
+            toast("夸克网盘登录失效了，回首页重新扫码")
+            return
+        }
+        lifecycleScope.launch {
+            try {
+                val all = com.kids.panplayer.data.Quark.list(prefs.quarkCookie, folder)
+                val episodes = all.filter { it.isVideo() }
+                    .sortedWith(Comparator { a, b -> naturalCompare(a.name, b.name) })
+                    .map { it.toEpisode() }
+                if (episodes.isEmpty()) {
+                    toast("这个文件夹里已经没有视频了")
+                    return@launch
+                }
+                val index = episodes.indexOfFirst { it.path == path }.coerceAtLeast(0)
+                PlaylistHolder.set(folder, episodes, index, local = false, quark = true)
+                startActivity(Intent(this@MainActivity, PlayerActivity::class.java))
+            } catch (e: Exception) {
+                toast("打开失败：" + (e.message ?: "未知错误"))
+            }
+        }
+    }
+
+    private fun openContinueLocal(folder: String, path: String) {
+        if (!LocalFiles.hasRoot(this)) {
+            toast("本地目录授权没了，重新选一次吧")
+            pickTree()
+            return
+        }
+        // 读 U 盘可能有点慢，放后台线程
+        Thread {
+            val all = LocalFiles.list(this, folder)
+            val episodes = all.filter { it.isVideo() }
+                .sortedWith(Comparator { a, b -> naturalCompare(a.name, b.name) })
+                .map { it.toEpisode() }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (episodes.isEmpty()) {
+                    toast("这个文件夹里已经没有视频了")
+                    return@runOnUiThread
+                }
+                val index = episodes.indexOfFirst { it.path == path }.coerceAtLeast(0)
+                PlaylistHolder.set(folder, episodes, index, true)
+                startActivity(Intent(this, PlayerActivity::class.java))
+            }
+        }.start()
+    }
+
+    companion object {
+        private const val REQ_TREE = 1001
+        private const val REQ_READ = 1002
+        private const val QUARK_UA =
+            "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 (KHTML, like Gecko) " +
+                "Chrome/120.0.0.0 Mobile Safari/537.36"
+    }
+}

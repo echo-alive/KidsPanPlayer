@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      苹果风格的一套中性深灰阶：
+      底色接近纯黑，卡片只比底色亮一点点，靠"白描边 + 圆角"分层，
+      不再用偏蓝的色块堆层次，画面更干净、字更清楚。
+    -->
+    <color name="bg">#FF050507</color>
+    <color name="bg_deep">#FF000000</color>
+    <color name="panel">#FF141417</color>
+    <color name="card">#FF1C1C1E</color>
+    <color name="card_focus">#FF2E2E32</color>
+    <color name="surface_hi">#FF2A2A2E</color>
+    <color name="stroke">#FF303034</color>
+    <color name="stroke_hi">#FF4A4A50</color>
+
+    <!-- 主色：暖黄，孩子看着舒服，也够醒目 -->
+    <color name="accent">#FFFFC84D</color>
+    <color name="accent_deep">#FFF0AC1C</color>
+    <color name="accent_soft">#1AFFC84D</color>
+    <color name="accent_soft2">#33FFC84D</color>
+
+    <!-- 儿童元素：薄荷绿、糖果粉、天空蓝，用在点缀上不抢主色 -->
+    <color name="mint">#FF63E6BE</color>
+    <color name="pink">#FFFF9DB3</color>
+    <color name="sky">#FF7CC7FF</color>
+    <color name="mint_soft">#2663E6BE</color>
+
+    <color name="text_primary">#FFF5F5F7</color>
+    <color name="text_secondary">#FFA1A1A6</color>
+    <color name="text_tertiary">#FF6E6E73</color>
+
+    <color name="danger">#FFFF6B6B</color>
+    <color name="ok">#FF4CD964</color>
+
+    <!-- 播放页遮罩 -->
+    <color name="scrim">#D9050507</color>
+    <color name="divider">#FF2C2C2E</color>
+</resources>

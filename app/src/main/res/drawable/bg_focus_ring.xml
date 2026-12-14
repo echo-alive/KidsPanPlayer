@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  大封面卡片的焦点白环。
+  封面图铺满整张卡会盖住背景层的描边，所以单独在顶层盖一层：
+  平时全透明，选中时描一圈柔白，不刺眼但一眼能看见。
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="30dp" />
+            <solid android:color="#00000000" />
+            <stroke android:width="2dp" android:color="#D9FFFFFF" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="30dp" />
+            <solid android:color="#00000000" />
+        </shape>
+    </item>
+</selector>
