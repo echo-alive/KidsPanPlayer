@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.kids.panplayer.databinding.ItemPinBinding
+import com.kids.panplayer.util.ensureFocusable
 import com.kids.panplayer.util.focusFx
 
 /**
@@ -33,6 +34,7 @@ class PinAdapter(
         val key = items[position]
         holder.binding.tvPinName.text = label(key)
         holder.binding.root.setOnClickListener { onClick(key) }
+        holder.binding.root.ensureFocusable()
         holder.binding.root.setOnLongClickListener {
             onLongClick(key)
             true

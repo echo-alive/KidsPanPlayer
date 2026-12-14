@@ -64,13 +64,28 @@ fun focusFirst(vararg targets: View?): Boolean {
  *
  * 布局里不少元素只写了 clickable="true" 没写 focusable ——
  * 手指点得到，遥控器却怎么按都跳不过去。这里一次性补齐。
+ *
+ * 注意时序：本方法只看「此刻 isClickable」。若某个自定义 View 是在
+ * 之后才 setOnClickListener（那时它才被置成 clickable），要在监听器
+ * 绑定完成后再调一次本方法，才能兜住漏网的那一个。
  */
 fun View.focusAllClickable() {
+    ensureFocusable()
     if (this is android.view.ViewGroup) {
         for (i in 0 until childCount) getChildAt(i).focusAllClickable()
     }
+}
+
+/**
+ * 单个控件的焦点兜底：看得见、可点、已启用，但还不可聚焦时，
+ * 补成可聚焦（含触屏模式）。动态生成的条目、适配器 onBind 里直接调。
+ */
+fun View.ensureFocusable() {
+    // GONE 的视图不参与导航，也补焦点，避免无效抢占落点
+    if (visibility == android.view.View.GONE) return
     if (isClickable && isEnabled && !isFocusable) {
         isFocusable = true
+        isFocusableInTouchMode = true
     }
 }
 

@@ -9,6 +9,7 @@ import com.kids.panplayer.R
 import com.kids.panplayer.data.Episode
 import com.kids.panplayer.databinding.ItemEpisodeCardBinding
 import com.kids.panplayer.util.dp
+import com.kids.panplayer.util.ensureFocusable
 import com.kids.panplayer.util.focusFx
 import com.kids.panplayer.util.roundedCover
 
@@ -67,5 +68,6 @@ class EpisodeCardAdapter(
         binding.root.setTag(R.id.tag_focus_hooked, true)
         binding.root.focusFx()
         binding.root.setOnClickListener { onClick(holder.bindingAdapterPosition) }
+        binding.root.ensureFocusable()
     }
 }

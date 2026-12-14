@@ -11,6 +11,7 @@ import com.kids.panplayer.data.isSubtitle
 import com.kids.panplayer.data.isVideo
 import com.kids.panplayer.databinding.ItemFileBinding
 import com.kids.panplayer.util.Thumb
+import com.kids.panplayer.util.ensureFocusable
 import com.kids.panplayer.util.focusFx
 import com.kids.panplayer.util.formatSize
 import com.kids.panplayer.util.roundedCover
@@ -88,6 +89,8 @@ class FileAdapter(
             binding.root.focusFx()
         }
         binding.root.setOnClickListener { onClick(item) }
+        // 双保险：条目靠代码挂点击，老 ROM 上若漏写 focusable，这里补回来
+        binding.root.ensureFocusable()
         // 长按（遥控器按住确认键）：文件夹可以置顶到首页
         binding.root.setOnLongClickListener {
             val handler = onLongClick
