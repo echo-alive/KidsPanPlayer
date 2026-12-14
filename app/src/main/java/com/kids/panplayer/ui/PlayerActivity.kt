@@ -124,6 +124,9 @@ class PlayerActivity : AppCompatActivity() {
     /** 选集面板是否展开 */
     private var episodeOpen = false
 
+    /** 片头片尾设置对话框是否打开：打开期间菜单不自动隐藏，上下键也不收起菜单 */
+    private var marksOpen = false
+
     /** 用户正在拖/按进度条，暂时不要用播放位置回写它 */
     private var dragging = false
 
@@ -590,6 +593,8 @@ class PlayerActivity : AppCompatActivity() {
 
         val wasPlaying = exo?.isPlaying == true
         exo?.pause()
+        // 设置面板打开期间：停掉菜单自动隐藏倒计时，菜单保持显示
+        handler.removeCallbacks(hideChromeRunnable)
         val dialog = AlertDialog.Builder(this)
             .setTitle(title)
             .setItems(items) { _, which ->
@@ -619,8 +624,12 @@ class PlayerActivity : AppCompatActivity() {
             }
             .create()
         dialog.setOnDismissListener {
+            marksOpen = false
             if (wasPlaying && !ended) player?.play()
+            // 面板关掉后重新挂回菜单自动隐藏倒计时
+            showChrome()
         }
+        marksOpen = true
         dialog.show()
     }
 
@@ -798,6 +807,8 @@ class PlayerActivity : AppCompatActivity() {
         if (binding.endPanel.visibility == View.VISIBLE) return
         // 选集面板展开时不自动收起，等用户选完或返回
         if (episodeOpen) return
+        // 片头片尾设置面板打开时，菜单保持显示，不自动隐藏
+        if (marksOpen) return
         // 家长正在控制条里操作（焦点还在上面）：多等 3 秒再收，不会一直赖着不消失
         if (isInControls(currentFocus) && !hidePostponed) {
             hidePostponed = true
@@ -1186,6 +1197,9 @@ class PlayerActivity : AppCompatActivity() {
             return super.onKeyDown(keyCode, event)
         }
 
+        // 片头片尾设置对话框打开：按键交给对话框处理，不收起菜单、不拦截方向键
+        if (marksOpen) return super.onKeyDown(keyCode, event)
+
         // 菜单键：展开 / 收起底部控制条
         if (keyCode == KeyEvent.KEYCODE_MENU) {
             if (chromeShown) doHideChrome() else showChrome()
@@ -1225,9 +1239,8 @@ class PlayerActivity : AppCompatActivity() {
                 }
             } else {
                 if (isInControls(focus)) {
-                    // 在控制条里按上：回到无焦点状态，几秒后控制条自动收起
-                    focus?.clearFocus()
-                    showChrome()
+                    // 在控制条里按上：直接收起菜单，回到只看画面
+                    doHideChrome()
                     return true
                 }
             }
