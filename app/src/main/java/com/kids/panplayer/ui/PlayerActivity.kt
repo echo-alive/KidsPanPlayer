@@ -1226,17 +1226,18 @@ class PlayerActivity : AppCompatActivity() {
                 togglePlay()
                 return true
             }
-            KeyEvent.KEYCODE_DPAD_LEFT -> {
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
                 showChrome()
-                // 焦点在控制条里：左右键用来在按钮/进度条之间移动
-                if (isInControls(currentFocus)) return super.onKeyDown(keyCode, event)
-                seekBy(-15_000L)
-                return true
-            }
-            KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                showChrome()
-                if (isInControls(currentFocus)) return super.onKeyDown(keyCode, event)
-                seekBy(15_000L)
+                // 选集面板展开：左右在剧集卡片间移动，不做快进退
+                if (episodeOpen) return super.onKeyDown(keyCode, event)
+                // 底部控制条已展开：左右用于在按钮 / 进度条间选择，不再快进快退
+                if (binding.controlsPanel.visibility == View.VISIBLE) {
+                    // 焦点还没落到控制条上时，先落到播放键，保证左右能开始选择
+                    val f = currentFocus
+                    if (f == null || !isInControls(f)) binding.btnPlay.requestFocus()
+                    return super.onKeyDown(keyCode, event)
+                }
+                seekBy(if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) -15_000L else 15_000L)
                 return true
             }
             KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
