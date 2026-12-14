@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  列表条目：左侧一根选中竖条 + 16:9 封面 + 两行文字 + 右侧箭头。
-  平时几乎是一行纯文字，选中时整行提亮、左边亮起暖黄，干净不吵。
+  现代简约横条条目：左侧选中竖条 + 小 16:9 缩略 + 两行文字 + 右侧箭头。
+  平时干净克制，选中时整行提亮、左侧主题色竖条亮起。
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="10dp"
@@ -15,12 +16,12 @@
     android:paddingLeft="@dimen/row_pad_h"
     android:paddingTop="@dimen/row_pad_v"
     android:paddingRight="@dimen/row_pad_h"
-    android:paddingBottom="@dimen/row_pad_v" xmlns:app="http://schemas.android.com/apk/res-auto">
+    android:paddingBottom="@dimen/row_pad_v">
 
-    <!-- 选中竖条：没选中时是透明的，占位不跳动 -->
+    <!-- 选中竖条：没选中时透明，占位不跳动 -->
     <View
         android:layout_width="4dp"
-        android:layout_height="48dp"
+        android:layout_height="44dp"
         android:layout_marginEnd="14dp"
         android:layout_marginRight="14dp"
         android:background="@drawable/bg_indicator"
@@ -29,7 +30,7 @@
     <FrameLayout
         android:layout_width="@dimen/cover_w"
         android:layout_height="@dimen/cover_h"
-        android:background="@drawable/bg_poster_tile"
+        android:background="@drawable/bg_thumb"
         android:clipToOutline="true">
 
         <ImageView
@@ -60,7 +61,7 @@
             android:id="@+id/tvName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ellipsize="middle"
+            android:ellipsize="end"
             android:singleLine="true"
             android:textColor="@color/text_primary"
             android:textSize="@dimen/row_name"
@@ -68,9 +69,11 @@
 
         <TextView
             android:id="@+id/tvMeta"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="5dp"
+            android:ellipsize="end"
+            android:singleLine="true"
             android:textColor="@color/text_tertiary"
             android:textSize="@dimen/row_meta" />
     </LinearLayout>

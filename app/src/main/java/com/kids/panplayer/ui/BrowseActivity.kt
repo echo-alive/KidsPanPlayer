@@ -80,8 +80,7 @@ class BrowseActivity : AppCompatActivity() {
         entryRoot = if (!startDir.isNullOrBlank() && !quarkMode && !localMode) startDir
         else prefs.rootDir.ifBlank { "/" }
 
-        val span = if (resources.configuration.screenWidthDp >= 540) 3 else 2
-        binding.rvList.layoutManager = androidx.recyclerview.widget.GridLayoutManager(this, span)
+        binding.rvList.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
         binding.btnSetRoot.focusFx()
 
         // 浏览页只负责"看"：选择目录统一放在家长设置里，这里不放任何设置类按钮
@@ -273,7 +272,7 @@ class BrowseActivity : AppCompatActivity() {
                 }
             })
 
-        binding.rvList.adapter = FileGridAdapter(
+        binding.rvList.adapter = FileAdapter(
             files, localMode, Thumb.dirKey(currentDir),
             onClick = { onItemClick(it) },
             onLongClick = { onItemLongClick(it) }

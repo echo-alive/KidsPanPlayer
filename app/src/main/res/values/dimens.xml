@@ -43,8 +43,8 @@
     <dimen name="icon_chev">24dp</dimen>
     <dimen name="hero_icon">48dp</dimen>
     <dimen name="row_h">68dp</dimen>
-    <dimen name="cover_w">92dp</dimen>
-    <dimen name="cover_h">52dp</dimen>
+    <dimen name="cover_w">104dp</dimen>
+    <dimen name="cover_h">58dp</dimen>
     <dimen name="mascot_home">52dp</dimen>
     <dimen name="mascot_lock">140dp</dimen>
     <dimen name="mascot_end">112dp</dimen>
