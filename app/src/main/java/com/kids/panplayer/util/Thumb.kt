@@ -63,6 +63,9 @@ object Thumb {
     /** 目录海报的缓存键：同一个目录换几次直链都对应同一张图 */
     fun dirKey(dirPath: String): String = "dir:" + dirPath
 
+    /** 退出播放器那一刻的截图键：按视频路径存，首页上次观看封面优先用它 */
+    fun lastShotKey(path: String): String = "lastshot:" + path
+
     private val pool = Executors.newFixedThreadPool(2)
     private val main = Handler(Looper.getMainLooper())
     private val lock = Any()

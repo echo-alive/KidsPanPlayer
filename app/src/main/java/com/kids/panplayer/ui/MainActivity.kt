@@ -425,11 +425,16 @@ class MainActivity : AppCompatActivity() {
      */
     private fun refreshHeroQuietly() {
         if (prefs.lastPath.isBlank()) return
-        val folder = prefs.lastFolder
-        if (folder.isBlank()) return
-        Thumb.loadCached(this, Thumb.dirKey(folder)) { poster ->
+        // 已有退出截图就保留，刷新文件夹海报不要盖掉它
+        Thumb.loadCached(this, Thumb.lastShotKey(prefs.lastPath)) { shot ->
             if (isFinishing || isDestroyed) return@loadCached
-            if (poster != null) showHero(poster)
+            if (shot != null) return@loadCached
+            val folder = prefs.lastFolder
+            if (folder.isBlank()) return@loadCached
+            Thumb.loadCached(this, Thumb.dirKey(folder)) posterLoad@{ poster ->
+                if (isFinishing || isDestroyed) return@posterLoad
+                if (poster != null) showHero(poster)
+            }
         }
     }
 
@@ -440,8 +445,18 @@ class MainActivity : AppCompatActivity() {
         binding.ivHeroIcon.visibility = View.VISIBLE
         if (prefs.lastPath.isBlank()) return
 
-        // 优先用上次播放所在文件夹的海报（进过该目录时已按目录路径缓存）；
-        // 没有海报再退回抓视频首帧。
+        // 1) 退出播放器那一刻的截图，最能代表"上次看到哪"；
+        // 2) 没有截图再用所在文件夹海报；
+        // 3) 都没有才退回抓视频首帧。
+        Thumb.loadCached(this, Thumb.lastShotKey(prefs.lastPath)) { shot ->
+            if (isFinishing || isDestroyed) return@loadCached
+            if (shot != null) { showHero(shot); return@loadCached }
+            loadFolderPosterOrVideo()
+        }
+    }
+
+    /** 目录海报 → 视频首帧兜底（退出截图缺失时的第二、第三顺位） */
+    private fun loadFolderPosterOrVideo() {
         val folder = prefs.lastFolder
         if (folder.isNotBlank()) {
             Thumb.loadCached(this, Thumb.dirKey(folder)) { poster ->

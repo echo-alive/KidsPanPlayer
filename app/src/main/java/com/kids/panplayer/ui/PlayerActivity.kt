@@ -1044,6 +1044,39 @@ class PlayerActivity : AppCompatActivity() {
         return n == 0 || sum / n < 12
     }
 
+    /**
+     * 退出播放器那一刻抓当前画面，存成首页"上次观看"封面。
+     * 必须在 Surface 释放前（onPause）抓；抓到黑场就保留旧截图，不覆盖。
+     */
+    @UnstableApi
+    private fun captureLastShot() {
+        val path = prefs.lastPath
+        if (path.isBlank()) return
+        val key = Thumb.lastShotKey(path)
+
+        if (usingTexture) {
+            val tv = binding.playerViewTexture.videoSurfaceView as? android.view.TextureView
+            val bmp = runCatching { tv?.bitmap }.getOrNull()
+            if (bmp != null && !isMostlyBlack(bmp)) Thumb.store(this, key, bmp)
+            return
+        }
+        if (android.os.Build.VERSION.SDK_INT < 24) return
+        val sv = binding.playerView.videoSurfaceView as? android.view.SurfaceView
+        if (sv == null || sv.width <= 0 || sv.height <= 0) return
+        val bmp = runCatching {
+            android.graphics.Bitmap.createBitmap(
+                sv.width, sv.height, android.graphics.Bitmap.Config.ARGB_8888
+            )
+        }.getOrNull() ?: return
+        runCatching {
+            android.view.PixelCopy.request(sv, bmp, { result ->
+                if (result == android.view.PixelCopy.SUCCESS && !isMostlyBlack(bmp)) {
+                    Thumb.store(this, key, bmp)
+                }
+            }, android.os.Handler(android.os.Looper.getMainLooper()))
+        }
+    }
+
     /** 单次时长，并叠加每日剩余额度 */
     /** 多久没看就认为"休息过了"，下一段重新计时 */
     private fun roundGapMinutes(): Int =
@@ -1296,6 +1329,7 @@ class PlayerActivity : AppCompatActivity() {
 
     // ---------------- 生命周期 ----------------
 
+    @UnstableApi
     override fun onPause() {
         super.onPause()
         handler.removeCallbacks(tickRunnable)
@@ -1308,6 +1342,8 @@ class PlayerActivity : AppCompatActivity() {
         flushRound()
         saveProgress()
         player?.pause()
+        // 退出（含切后台）前把当前画面存成上次观看封面，Surface 释放前抓
+        captureLastShot()
     }
 
     override fun onResume() {
