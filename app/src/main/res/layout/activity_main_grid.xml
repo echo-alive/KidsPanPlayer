@@ -107,6 +107,20 @@
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
+            <TextView
+                android:id="@+id/tvClock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_marginLeft="10dp"
+                android:includeFontPadding="false"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:minWidth="54dp"
+                android:text="--:--"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
             <ImageView
                 android:id="@+id/btnRefresh"
                 android:layout_width="40dp"

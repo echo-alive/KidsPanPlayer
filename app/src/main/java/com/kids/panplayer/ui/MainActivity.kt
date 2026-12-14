@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -11,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.kids.panplayer.R
 import com.kids.panplayer.data.LocalFiles
+import com.kids.panplayer.data.PanFile
 import com.kids.panplayer.data.PlaylistHolder
 import com.kids.panplayer.data.Prefs
 import com.kids.panplayer.data.Quark
@@ -30,12 +33,25 @@ import com.kids.panplayer.util.focusFx
 import com.kids.panplayer.util.formatClock
 import com.kids.panplayer.util.toast
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var prefs: Prefs
     private var boundLayout = Prefs.LAYOUT_CINEMA
+
+    /** 首页时钟：每秒核对一次，只有时分变了才重设文本，避免无谓重绘 */
+    private val clockHandler = Handler(Looper.getMainLooper())
+    private var clockLastText = ""
+    private val clockTick = object : Runnable {
+        override fun run() {
+            updateClock()
+            clockHandler.postDelayed(this, 1000L)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // 必须在 super 之前定主题，晚一步界面就按旧配色建好了
@@ -107,6 +123,28 @@ class MainActivity : AppCompatActivity() {
         binding.btnRefresh.setOnClickListener { refreshPosters() }
 
         ensureReadPermission()
+        startClock()
+    }
+
+    /** 启动首页时钟刷新 */
+    private fun startClock() {
+        updateClock()
+        clockHandler.removeCallbacks(clockTick)
+        clockHandler.post(clockTick)
+    }
+
+    /** 刷新顶栏时钟文本（HH:mm）；文本没变化就不碰控件 */
+    private fun updateClock() {
+        if (!::binding.isInitialized) return
+        val text = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+        if (text == clockLastText) return
+        clockLastText = text
+        binding.tvClock.text = text
+    }
+
+    override fun onDestroy() {
+        clockHandler.removeCallbacks(clockTick)
+        super.onDestroy()
     }
 
     /**
@@ -268,26 +306,46 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    /** 一键刷新：重新列网盘绑定目录，找 poster 并强制刷新封面缓存 */
+    /** 一键刷新：递归列绑定目录及其子目录，逐个找海报并强制刷新封面缓存 */
     private fun refreshPosters() {
         if (isFinishing || isDestroyed) return
         toast("正在刷新封面…")
         lifecycleScope.launch {
             var found = 0
             if (prefs.hasAccount() && prefs.panBound()) {
-                found += runCatching { refreshPanPoster(prefs.rootDir) }.getOrDefault(0)
+                found += runCatching { scanPan(prefs.rootDir, 0) }.getOrDefault(0)
             }
             if (prefs.quarkBound()) {
-                found += runCatching { refreshQuarkPoster(prefs.quarkRootFid) }.getOrDefault(0)
+                found += runCatching { scanQuark(prefs.quarkRootFid, 0) }.getOrDefault(0)
             }
             loadHeroCover()
-            toast(if (found > 0) "封面已更新" else "绑定目录里没找到海报图")
+            toast(if (found > 0) "封面已更新（$found 张）" else "绑定目录及子目录里没找到海报图")
         }
     }
 
-    private suspend fun refreshPanPoster(dir: String): Int {
+    /**
+     * 递归深度上限：绑定根 → 剧集季目录 → 分集目录，三层足够覆盖常见海报摆放。
+     * 网盘每列一个目录都要一次网络请求，继续往下钻在电视上会明显变慢，到此为止。
+     */
+    private val scanMaxDepth = 2
+
+    /** 百度网盘：递归扫描目录树，每个含海报的目录都按自身路径缓存封面 */
+    private suspend fun scanPan(dir: String, depth: Int): Int {
         val files = SourceManager.get(this).list(dir)
-        val poster = files.firstOrNull { it.isPoster() } ?: return 0
+        var found = 0
+        files.firstOrNull { it.isPoster() }?.let { poster ->
+            cachePanPoster(dir, poster)
+            found++
+        }
+        if (depth < scanMaxDepth) {
+            for (sub in files.filter { it.isDir }) {
+                found += runCatching { scanPan(sub.path, depth + 1) }.getOrDefault(0)
+            }
+        }
+        return found
+    }
+
+    private suspend fun cachePanPoster(dir: String, poster: PanFile) {
         val src = SourceManager.get(this).playUrl(poster.fsId, poster.path)
         val headers = LinkedHashMap<String, String>().apply {
             put("User-Agent", "pan.baidu.com")
@@ -301,12 +359,25 @@ class MainActivity : AppCompatActivity() {
         ) { bmp ->
             if (bmp != null) loadHeroCover()
         }
-        return 1
     }
 
-    private suspend fun refreshQuarkPoster(fid: String): Int {
+    /** 夸克：递归扫描。夸克子目录标识是 fid（list 时塞进了 path 字段） */
+    private suspend fun scanQuark(fid: String, depth: Int): Int {
         val files = Quark.list(prefs.quarkCookie, fid)
-        val poster = files.firstOrNull { it.isPoster() } ?: return 0
+        var found = 0
+        files.firstOrNull { it.isPoster() }?.let { poster ->
+            cacheQuarkPoster(fid, poster)
+            found++
+        }
+        if (depth < scanMaxDepth) {
+            for (sub in files.filter { it.isDir }) {
+                found += runCatching { scanQuark(sub.path, depth + 1) }.getOrDefault(0)
+            }
+        }
+        return found
+    }
+
+    private suspend fun cacheQuarkPoster(fid: String, poster: PanFile) {
         val src = Quark.playUrl(prefs.quarkCookie, poster.path)
         val headers = LinkedHashMap<String, String>().apply {
             put("User-Agent", QUARK_UA)
@@ -320,7 +391,6 @@ class MainActivity : AppCompatActivity() {
         ) { bmp ->
             if (bmp != null) loadHeroCover()
         }
-        return 1
     }
 
     private fun refreshContinueCard() {
