@@ -115,8 +115,8 @@ class PlayerActivity : AppCompatActivity() {
     /** 重试后要跳回的位置（-1 表示没有），READY 时消费 */
     private var pendingSeek = -1L
 
-    /** 控制条是否展开 */
-    private var chromeShown = true
+    /** 控制条是否展开；进页面默认收起，只看下键 / 菜单键才叫出来 */
+    private var chromeShown = false
 
     /** 控制条要不要再多等一次（防止家长还在操作就被收走） */
     private var hidePostponed = false
@@ -191,7 +191,8 @@ class PlayerActivity : AppCompatActivity() {
             binding.btnMarks, binding.btnSettings, binding.btnEpisodes
         ).forEach { it.focusFx() }
         updateLimitLabel()
-        showChrome()
+        // 进页面默认收起控制条，左右键直接拖进度；下键或菜单键才展开
+        hideChromeInit()
         // 进播放页不预选任何按钮：焦点落在根容器上，画面干净；
         // 按方向键时由 onKeyDown 统一接管（下键才进入控制条）
         binding.root.isFocusable = true
@@ -771,6 +772,15 @@ class PlayerActivity : AppCompatActivity() {
         binding.tvLimit.setTextIfChanged(text)
     }
 
+    /** 进页面时直接藏好控制条（无动画），左右键此时用于拖进度 */
+    private fun hideChromeInit() {
+        chromeShown = false
+        listOf(binding.chromeTop, binding.controlsPanel).forEach {
+            it.alpha = 0f
+            it.visibility = View.INVISIBLE
+        }
+    }
+
     private fun showChrome() {
         chromeShown = true
         hidePostponed = false
@@ -1176,6 +1186,12 @@ class PlayerActivity : AppCompatActivity() {
             return super.onKeyDown(keyCode, event)
         }
 
+        // 菜单键：展开 / 收起底部控制条
+        if (keyCode == KeyEvent.KEYCODE_MENU) {
+            if (chromeShown) doHideChrome() else showChrome()
+            return true
+        }
+
         // 选集面板展开：左右在剧集卡片间移动，上键收起面板
         if (episodeOpen) {
             when (keyCode) {
@@ -1189,11 +1205,14 @@ class PlayerActivity : AppCompatActivity() {
             }
         }
 
-        // 上：从控制条退回"只看画面"（无焦点）状态；下：第一次按下进入控制条
-        // 控制条藏着的时候，上下键只负责把它叫出来
+        // 下键：叫出控制条并落到播放键；上键：从控制条退回只看画面。
+        // 菜单收起时，只有下键（或菜单键）能展开，上键不叫出菜单。
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
             if (!chromeShown) {
-                showChrome()
+                if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                    showChrome()
+                    binding.btnPlay.requestFocus()
+                }
                 return true
             }
             val focus = currentFocus
@@ -1227,7 +1246,6 @@ class PlayerActivity : AppCompatActivity() {
                 return true
             }
             KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                showChrome()
                 // 选集面板展开：左右在剧集卡片间移动，不做快进退
                 if (episodeOpen) return super.onKeyDown(keyCode, event)
                 // 底部控制条已展开：左右用于在按钮 / 进度条间选择，不再快进快退
@@ -1237,6 +1255,7 @@ class PlayerActivity : AppCompatActivity() {
                     if (f == null || !isInControls(f)) binding.btnPlay.requestFocus()
                     return super.onKeyDown(keyCode, event)
                 }
+                // 菜单收起：左右 = 快退 / 快进，不叫出控制条
                 seekBy(if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) -15_000L else 15_000L)
                 return true
             }
@@ -1283,10 +1302,9 @@ class PlayerActivity : AppCompatActivity() {
             player?.play()
             startTicking()
         }
-        // 从设置页回来可能改了模式/时长，标签要跟着变
+        // 从设置页回来可能改了模式/时长，标签要跟着变；不自动弹出控制条
         updateLimitLabel()
         updateRemainLabel()
-        showChrome()
     }
 
     override fun onDestroy() {
