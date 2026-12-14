@@ -10,6 +10,7 @@ import com.kids.panplayer.data.Episode
 import com.kids.panplayer.databinding.ItemEpisodeCardBinding
 import com.kids.panplayer.util.dp
 import com.kids.panplayer.util.focusFx
+import com.kids.panplayer.util.roundedCover
 
 /**
  * 播放器选集横向卡片条。
@@ -55,7 +56,7 @@ class EpisodeCardAdapter(
         )
 
         if (dirPoster != null) {
-            binding.ivCover.setImageBitmap(dirPoster)
+            binding.ivCover.setImageDrawable(binding.ivCover.context.roundedCover(dirPoster))
             binding.ivCover.visibility = View.VISIBLE
             binding.ivIcon.visibility = View.GONE
         } else {

@@ -832,7 +832,9 @@ class PlayerActivity : AppCompatActivity() {
      * 默认 SurfaceView；兼容模式用 TextureView（压在上面的控制条不会让它闪）。
      */
     private fun attachPlayer() {
-        usingTexture = prefs.playerTexture
+        // 5.0/5.1（API<24）没有 PixelCopy，SurfaceView 截不到退出画面，强制走 TextureView
+        usingTexture = prefs.playerTexture ||
+            android.os.Build.VERSION.SDK_INT < 24
         binding.playerView.player = null
         binding.playerViewTexture.player = null
         binding.playerView.visibility = if (usingTexture) View.GONE else View.VISIBLE
@@ -843,6 +845,8 @@ class PlayerActivity : AppCompatActivity() {
 
     /** 重试时用：换一种渲染方式，但不弹提示、不叫出控制条 */
     private fun switchSurfaceSilently() {
+        // 5.0/5.1 只能留在 TextureView，切到 SurfaceView 就截不到退出图了
+        if (android.os.Build.VERSION.SDK_INT < 24) return
         // 只在这次播放里换，不改全局设置——画面模式是家长在设置里定的
         usingTexture = !usingTexture
         binding.playerView.player = null
