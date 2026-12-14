@@ -511,15 +511,10 @@ class MainActivity : AppCompatActivity() {
             binding.ivHeroIcon.visibility = View.VISIBLE
             return
         }
-        // 自己裁圆角：有些电视的 clipToOutline 不生效，封面会露成直角
-        binding.ivHero.setImageDrawable(
-            androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
-                .create(resources, bmp).apply { cornerRadius = dp(30) }
-        )
+        // 圆角交给卡片容器：bg_poster 圆角背景 + clipToOutline（overflow:hidden）裁剪
+        binding.ivHero.setImageBitmap(bmp)
         binding.ivHeroIcon.visibility = View.GONE
     }
-
-    private fun dp(v: Int): Float = v * resources.displayMetrics.density
 
     private fun refreshSourceCards() {
         binding.tvBrowseSub.text = when {

@@ -1,22 +1,11 @@
 package com.kids.panplayer.util
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.view.View
 import android.widget.Toast
-import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
 import java.util.Locale
 
 fun Context.dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
-
-/**
- * 自绘圆角封面。老电视 / Android 5.0 上 clipToOutline 的 outline 裁剪经常失效，
- * 封面会露成直角；这里直接把位图包成圆角 Drawable，不依赖 View 的 outline。
- */
-fun Context.roundedCover(bmp: Bitmap, radiusDp: Int = 12) =
-    RoundedBitmapDrawableFactory.create(resources, bmp).apply {
-        cornerRadius = radiusDp * resources.displayMetrics.density
-    }
 
 /**
  * 遥控器焦点处理。

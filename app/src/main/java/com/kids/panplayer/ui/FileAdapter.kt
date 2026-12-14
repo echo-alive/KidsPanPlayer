@@ -14,7 +14,6 @@ import com.kids.panplayer.util.Thumb
 import com.kids.panplayer.util.ensureFocusable
 import com.kids.panplayer.util.focusFx
 import com.kids.panplayer.util.formatSize
-import com.kids.panplayer.util.roundedCover
 
 /**
  * 文件列表。一行一个条目：左边 16:9 封面 + 名字 + 信息。
@@ -114,18 +113,12 @@ class FileAdapter(
         return if (tags.size >= 2) tags.joinToString(" ") else null
     }
 
-    /** 封面位图统一包一层自绘圆角，兼容 5.0 上 outline 裁剪失效的问题 */
-    private fun setCover(cover: android.widget.ImageView, bmp: Bitmap?) {
-        if (bmp == null) { cover.setImageDrawable(null); return }
-        cover.setImageDrawable(cover.context.roundedCover(bmp))
-    }
-
     /** 文件夹用约定海报、本地视频抓首帧；都没有就回退目录海报，再不行留类型图标 */
     private fun bindCover(binding: ItemFileBinding, item: PanFile) {
         val ctx = binding.root.context
         val cover = binding.ivCover
         val icon = binding.ivIcon
-        setCover(cover, null)
+        cover.setImageDrawable(null)
         cover.tag = item.path
 
         // 当前目录的海报：视频条目没有首帧时拿它兜底
@@ -135,7 +128,7 @@ class FileAdapter(
         if (item.isDir) {
             val poster = Thumb.peek(Thumb.dirKey(item.path))
             if (poster != null) {
-                setCover(cover, poster)
+                cover.setImageBitmap(poster)
                 cover.visibility = android.view.View.VISIBLE
                 icon.visibility = android.view.View.GONE
             } else {
@@ -148,7 +141,7 @@ class FileAdapter(
         // 网盘视频逐个取直链抓首帧太重：直接用目录海报兜底，没有就图标占位
         if (!local) {
             if (dirPoster != null) {
-                setCover(cover, dirPoster)
+                cover.setImageBitmap(dirPoster)
                 cover.visibility = android.view.View.VISIBLE
                 icon.visibility = android.view.View.GONE
             } else {
@@ -174,7 +167,7 @@ class FileAdapter(
         }
         cover.visibility = android.view.View.VISIBLE
         Thumb.peek(Thumb.keyOf(src))?.let {
-            setCover(cover, it)
+            cover.setImageBitmap(it)
             icon.visibility = android.view.View.GONE
             return
         }
@@ -182,12 +175,12 @@ class FileAdapter(
             if (cover.tag == item.path) {
                 when {
                     bmp != null -> {
-                        setCover(cover, bmp)
+                        cover.setImageBitmap(bmp)
                         cover.visibility = android.view.View.VISIBLE
                         icon.visibility = android.view.View.GONE
                     }
                     dirPoster != null -> {
-                        setCover(cover, dirPoster)
+                        cover.setImageBitmap(dirPoster)
                         cover.visibility = android.view.View.VISIBLE
                         icon.visibility = android.view.View.GONE
                     }
@@ -207,7 +200,7 @@ class FileAdapter(
         poster: Bitmap?
     ) {
         if (poster != null) {
-            setCover(cover, poster)
+            cover.setImageBitmap(poster)
             cover.visibility = android.view.View.VISIBLE
             icon.visibility = android.view.View.GONE
         } else {
