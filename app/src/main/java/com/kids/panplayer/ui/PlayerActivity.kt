@@ -1117,12 +1117,15 @@ class PlayerActivity : AppCompatActivity() {
 
     /**
      * 家长加时（时间到之后按「家长加 10 分钟」）。
-     * 语义是"还能再看 10 分钟"，所以直接把上限摆到「已看 + 10 分钟」，
-     * 而不是在原来 5 分钟的基础上堆成 15 分钟、也不写进设置里。
+     * 语义是"在本轮之外再多给 minutes 分钟"：到点时基础额度已经看完，
+     * 重新读一遍本轮已用把基础剩余清零，本次只额外留 minutes 分钟，
+     * playedMs 从 0 重新计加时这段，避免把基础额度白送回来、也避免重复计时。
      */
     private fun extendTime(minutes: Int = 10) {
         if (prefs.mode == Prefs.MODE_SINGLE) prefs.mode = Prefs.MODE_TIME
-        extraMs = (playedMs + minutes * 60_000L - baseLimitMs()).coerceAtLeast(0L)
+        roundUsedMs = WatchLog.roundUsedMs(this, roundGapMinutes())
+        extraMs = minutes * 60_000L
+        playedMs = 0L
         ended = false
         WatchLog.clearLock(this)
         binding.endPanel.visibility = View.GONE
