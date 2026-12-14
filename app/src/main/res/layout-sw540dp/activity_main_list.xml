@@ -79,6 +79,24 @@
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
+                <ImageView
+                    android:id="@+id/btnRefresh"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginLeft="10dp"
+                    android:background="@drawable/bg_tag"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="刷新封面"
+                    android:paddingLeft="10dp"
+                    android:paddingTop="4dp"
+                    android:paddingRight="10dp"
+                    android:paddingBottom="4dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_refresh"
+                    app:tint="@color/text_secondary" />
+
                 <TextView
                     android:id="@+id/tvClock"
                     android:layout_width="wrap_content"
@@ -93,19 +111,9 @@
                     android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
-                <ImageView
-                    android:id="@+id/btnRefresh"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_marginStart="10dp"
-                    android:background="@drawable/bg_tag"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:contentDescription="刷新封面"
-                    android:padding="9dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_refresh"
-                    app:tint="@color/text_secondary" />
+
+
+
             </LinearLayout>
 
             <!-- 今日额度：这套布局里它是最显眼的一块 -->

@@ -318,7 +318,7 @@ class MainActivity : AppCompatActivity() {
             if (prefs.quarkBound()) {
                 found += runCatching { scanQuark(prefs.quarkRootFid, 0) }.getOrDefault(0)
             }
-            loadHeroCover()
+            refreshHeroQuietly()
             toast(if (found > 0) "封面已更新（$found 张）" else "绑定目录及子目录里没找到海报图")
         }
     }
@@ -356,9 +356,7 @@ class MainActivity : AppCompatActivity() {
         Thumb.load(
             this, Thumb.Source.RemoteImage(src.url, headers, key),
             force = true, overrideKey = key
-        ) { bmp ->
-            if (bmp != null) loadHeroCover()
-        }
+        ) { }
     }
 
     /** 夸克：递归扫描。夸克子目录标识是 fid（list 时塞进了 path 字段） */
@@ -388,9 +386,7 @@ class MainActivity : AppCompatActivity() {
         Thumb.load(
             this, Thumb.Source.RemoteImage(src.url, headers, key),
             force = true, overrideKey = key
-        ) { bmp ->
-            if (bmp != null) loadHeroCover()
-        }
+        ) { }
     }
 
     private fun refreshContinueCard() {
@@ -423,6 +419,20 @@ class MainActivity : AppCompatActivity() {
      * 首页大卡封面：抓上次播放视频的首帧当海报。
      * 本地直接读文件，网盘走上次存下来的直链（会过期，过期就退回落色块）。
      */
+    /**
+     * 刷新海报后静默更新上次观看封面：不先清空旧图（避免缩略图闪一下），
+     * 新图拿到才替换；拿不到就保留现状，连视频首帧兜底也不强制重抓。
+     */
+    private fun refreshHeroQuietly() {
+        if (prefs.lastPath.isBlank()) return
+        val folder = prefs.lastFolder
+        if (folder.isBlank()) return
+        Thumb.loadCached(this, Thumb.dirKey(folder)) { poster ->
+            if (isFinishing || isDestroyed) return@loadCached
+            if (poster != null) showHero(poster)
+        }
+    }
+
     private var triedFreshLink = false
 
     private fun loadHeroCover() {
