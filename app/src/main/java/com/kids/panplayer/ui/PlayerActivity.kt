@@ -669,10 +669,13 @@ class PlayerActivity : AppCompatActivity() {
         // 先滚动到当前集，再把焦点落到它上面；遥控器左右即可在剧集间移动
         binding.rvEpisodes.scrollToPosition(index)
         binding.rvEpisodes.post {
-            val lm = binding.rvEpisodes.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager
-            val child = lm?.findViewByPosition(index)
-                ?: binding.rvEpisodes.getChildAt(0)
-            child?.requestFocus()
+            // 再等一帧，等子项完成布局后再按位置找卡片，避免找不到、焦点落空
+            binding.rvEpisodes.post {
+                val lm = binding.rvEpisodes.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager
+                val child = lm?.findViewByPosition(index)
+                    ?: binding.rvEpisodes.getChildAt(0)
+                child?.requestFocus()
+            }
         }
     }
 

@@ -49,6 +49,10 @@ class EpisodeCardAdapter(
 
         val isCurrent = position == currentIndex
         binding.ivPlay.visibility = if (isCurrent) View.VISIBLE else View.GONE
+        // 当前集常驻主题色描边高亮，其余用普通行背景
+        binding.root.setBackgroundResource(
+            if (isCurrent) R.drawable.bg_episode_current else R.drawable.bg_row
+        )
 
         if (dirPoster != null) {
             binding.ivCover.setImageBitmap(dirPoster)

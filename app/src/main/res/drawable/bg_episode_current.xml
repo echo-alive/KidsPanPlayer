@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 选集「当前播放集」卡片：常驻主题色描边，焦点时再提亮加粗 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="18dp" />
+            <solid android:color="#2C2C31" />
+            <stroke android:width="2dp" android:color="?attr/kpAccent" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="18dp" />
+            <solid android:color="#1E1E22" />
+            <stroke android:width="1.5dp" android:color="?attr/kpAccent" />
+        </shape>
+    </item>
+</selector>

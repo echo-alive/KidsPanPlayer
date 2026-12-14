@@ -331,6 +331,7 @@
             android:layout_marginTop="14dp"
             android:clipChildren="false"
             android:clipToPadding="false"
+            android:descendantFocusability="afterDescendants"
             android:paddingLeft="4dp"
             android:paddingRight="4dp"
             android:scrollbars="none" />
