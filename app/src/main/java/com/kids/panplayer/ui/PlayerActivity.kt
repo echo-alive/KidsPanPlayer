@@ -666,9 +666,11 @@ class PlayerActivity : AppCompatActivity() {
         }
         binding.episodePanel.visibility = View.VISIBLE
         showChrome()
-        // 焦点落到当前集，遥控器左右即可在剧集间移动
+        // 先滚动到当前集，再把焦点落到它上面；遥控器左右即可在剧集间移动
+        binding.rvEpisodes.scrollToPosition(index)
         binding.rvEpisodes.post {
-            val child = binding.rvEpisodes.getChildAt(index)
+            val lm = binding.rvEpisodes.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager
+            val child = lm?.findViewByPosition(index)
                 ?: binding.rvEpisodes.getChildAt(0)
             child?.requestFocus()
         }
