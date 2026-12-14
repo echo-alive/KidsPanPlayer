@@ -251,6 +251,17 @@
                 android:text="+5 分" />
 
             <Button
+                android:id="@+id/btnEpisodes"
+                style="@style/KidsButton.Small"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginLeft="8dp"
+                android:drawableStart="@drawable/ic_list"
+                android:drawablePadding="6dp"
+                android:text="选集" />
+
+            <Button
                 android:id="@+id/btnMarks"
                 style="@style/KidsButton.Small"
                 android:layout_width="wrap_content"
@@ -272,6 +283,57 @@
                 android:drawablePadding="6dp"
                 android:text="设置" />
         </LinearLayout>
+    </LinearLayout>
+
+    <!-- 选集面板：底部横向剧集卡片条 -->
+    <LinearLayout
+        android:id="@+id/episodePanel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="@drawable/bg_sheet"
+        android:clipChildren="false"
+        android:orientation="vertical"
+        android:paddingLeft="32dp"
+        android:paddingTop="18dp"
+        android:paddingRight="32dp"
+        android:paddingBottom="24dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvEpisodeTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="选集"
+                android:textColor="#FFF7F9FC"
+                android:textSize="@dimen/play_title"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvEpisodeCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_secondary"
+                android:textSize="@dimen/bar_time" />
+        </LinearLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvEpisodes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:paddingLeft="4dp"
+            android:paddingRight="4dp"
+            android:scrollbars="none" />
     </LinearLayout>
 
     <!-- 时间到 -->

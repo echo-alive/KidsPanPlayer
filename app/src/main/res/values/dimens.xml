@@ -80,4 +80,6 @@
     <dimen name="play_pad">12dp</dimen>
     <dimen name="pin_h">60dp</dimen>
     <dimen name="grid_cover_h">104dp</dimen>
+    <!-- 16:9 横版剧集卡片封面高度 -->
+    <dimen name="card_cover_h">112dp</dimen>
 </resources>

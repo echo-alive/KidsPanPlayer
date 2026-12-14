@@ -25,6 +25,7 @@ import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.kids.panplayer.R
 import com.kids.panplayer.data.Episode
 import com.kids.panplayer.data.LocalFiles
@@ -120,6 +121,9 @@ class PlayerActivity : AppCompatActivity() {
     /** 控制条要不要再多等一次（防止家长还在操作就被收走） */
     private var hidePostponed = false
 
+    /** 选集面板是否展开 */
+    private var episodeOpen = false
+
     /** 用户正在拖/按进度条，暂时不要用播放位置回写它 */
     private var dragging = false
 
@@ -184,7 +188,7 @@ class PlayerActivity : AppCompatActivity() {
         listOf(
             binding.btnPrev, binding.btnPlay, binding.btnNext,
             binding.btnLimitMinus, binding.btnLimitPlus,
-            binding.btnMarks, binding.btnSettings
+            binding.btnMarks, binding.btnSettings, binding.btnEpisodes
         ).forEach { it.focusFx() }
         updateLimitLabel()
         showChrome()
@@ -477,6 +481,9 @@ class PlayerActivity : AppCompatActivity() {
         // 遥控器每按一下走 1%（20 分钟片子约 12 秒），比默认的 5% 更精细
         binding.sbProgress.keyProgressIncrement = 10
 
+        binding.rvEpisodes.layoutManager =
+            LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+
         binding.sbProgress.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(bar: android.widget.SeekBar, progress: Int, fromUser: Boolean) {
                 if (!fromUser) return
@@ -504,6 +511,7 @@ class PlayerActivity : AppCompatActivity() {
         binding.btnLimitMinus.setOnClickListener { adjustLimit(-5) }
         binding.btnLimitPlus.setOnClickListener { adjustLimit(5) }
         binding.btnMarks.setOnClickListener { showMarksDialog() }
+        binding.btnEpisodes.setOnClickListener { toggleEpisodePanel() }
         binding.btnSettings.setOnClickListener {
             // 播放页直接进设置，省得退出去再点，仍然要家长密码
             PinDialog(this, "家长验证") { openSettings() }.show()
@@ -641,6 +649,52 @@ class PlayerActivity : AppCompatActivity() {
         showChrome()
     }
 
+    private fun toggleEpisodePanel() {
+        if (episodeOpen) closeEpisodePanel() else openEpisodePanel()
+    }
+
+    private fun openEpisodePanel() {
+        if (episodes.isEmpty()) {
+            toast("没有可切换的剧集")
+            return
+        }
+        episodeOpen = true
+        val poster = Thumb.peek(Thumb.dirKey(folderKey))
+        binding.tvEpisodeCount.text = "共 ${episodes.size} 集"
+        binding.rvEpisodes.adapter = EpisodeCardAdapter(episodes, index, poster) { pos ->
+            jumpToEpisode(pos)
+        }
+        binding.episodePanel.visibility = View.VISIBLE
+        showChrome()
+        // 焦点落到当前集，遥控器左右即可在剧集间移动
+        binding.rvEpisodes.post {
+            val child = binding.rvEpisodes.getChildAt(index)
+                ?: binding.rvEpisodes.getChildAt(0)
+            child?.requestFocus()
+        }
+    }
+
+    private fun closeEpisodePanel() {
+        episodeOpen = false
+        binding.episodePanel.visibility = View.GONE
+    }
+
+    private fun jumpToEpisode(pos: Int) {
+        if (pos !in episodes.indices || ended) return
+        if (pos == index) {
+            closeEpisodePanel()
+            return
+        }
+        saveProgress()
+        userPaused = false
+        prefs.pausedIntent = false
+        errorWhilePaused = false
+        index = pos
+        closeEpisodePanel()
+        playCurrent()
+        showChrome()
+    }
+
     private fun togglePlay() {
         val exo = player ?: return
         if (exo.playWhenReady) {
@@ -727,6 +781,8 @@ class PlayerActivity : AppCompatActivity() {
 
     private fun doHideChrome() {
         if (binding.endPanel.visibility == View.VISIBLE) return
+        // 选集面板展开时不自动收起，等用户选完或返回
+        if (episodeOpen) return
         // 家长正在控制条里操作（焦点还在上面）：多等 3 秒再收，不会一直赖着不消失
         if (isInControls(currentFocus) && !hidePostponed) {
             hidePostponed = true
@@ -774,7 +830,7 @@ class PlayerActivity : AppCompatActivity() {
     private fun isInControls(v: View?): Boolean {
         var cur = v
         while (cur != null) {
-            if (cur === binding.controlsPanel) return true
+            if (cur === binding.controlsPanel || cur === binding.episodePanel) return true
             val parent = cur.parent
             cur = if (parent is View) parent else null
         }
@@ -1100,6 +1156,11 @@ class PlayerActivity : AppCompatActivity() {
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
+            // 选集面板先收掉，再按一次才退出播放
+            if (episodeOpen) {
+                closeEpisodePanel()
+                return true
+            }
             // 退出不拦：剩余时间会接着算，孩子换片也占不到便宜
             exitNow()
             return true
@@ -1108,6 +1169,19 @@ class PlayerActivity : AppCompatActivity() {
         // 结束面板显示时，方向键交给系统做焦点切换
         if (binding.endPanel.visibility == View.VISIBLE) {
             return super.onKeyDown(keyCode, event)
+        }
+
+        // 选集面板展开：左右在剧集卡片间移动，上键收起面板
+        if (episodeOpen) {
+            when (keyCode) {
+                KeyEvent.KEYCODE_DPAD_UP -> {
+                    closeEpisodePanel()
+                    binding.btnEpisodes.requestFocus()
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT ->
+                    return super.onKeyDown(keyCode, event)
+            }
         }
 
         // 上：从控制条退回"只看画面"（无焦点）状态；下：第一次按下进入控制条

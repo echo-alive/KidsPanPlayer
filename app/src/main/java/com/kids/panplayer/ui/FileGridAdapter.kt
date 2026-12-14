@@ -9,7 +9,7 @@ import com.kids.panplayer.data.LocalFiles
 import com.kids.panplayer.data.PanFile
 import com.kids.panplayer.data.isSubtitle
 import com.kids.panplayer.data.isVideo
-import com.kids.panplayer.databinding.ItemFileGridBinding
+import com.kids.panplayer.databinding.ItemEpisodeCardBinding
 import com.kids.panplayer.util.Thumb
 import com.kids.panplayer.util.focusFx
 import com.kids.panplayer.util.formatSize
@@ -27,10 +27,10 @@ class FileGridAdapter(
     private val onLongClick: ((PanFile) -> Unit)? = null
 ) : RecyclerView.Adapter<FileGridAdapter.Holder>() {
 
-    class Holder(val binding: ItemFileGridBinding) : RecyclerView.ViewHolder(binding.root)
+    class Holder(val binding: ItemEpisodeCardBinding) : RecyclerView.ViewHolder(binding.root)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
-        val binding = ItemFileGridBinding.inflate(
+        val binding = ItemEpisodeCardBinding.inflate(
             LayoutInflater.from(parent.context), parent, false
         )
         return Holder(binding)
@@ -65,10 +65,8 @@ class FileGridAdapter(
             item.isDir -> "文件夹"
             item.isVideo() -> {
                 val heavy = heavyHint(item.name)
-                val badge = episodeBadge(item.name)
                 when {
                     heavy != null -> "$heavy · 可能放不了"
-                    badge != null -> "$badge · ${formatSize(item.size)}"
                     else -> formatSize(item.size)
                 }
             }
@@ -76,6 +74,20 @@ class FileGridAdapter(
             local && !item.isVideo() -> formatSize(item.size) + " · 放不了"
             else -> formatSize(item.size)
         }
+
+        // 右下角角标：视频优先显示集数，其次大小；文件夹不显示
+        val badge = when {
+            item.isDir -> null
+            item.isVideo() -> episodeBadge(item.name) ?: formatSize(item.size)
+            else -> null
+        }
+        if (badge != null) {
+            binding.tvBadge.text = badge
+            binding.tvBadge.visibility = android.view.View.VISIBLE
+        } else {
+            binding.tvBadge.visibility = android.view.View.GONE
+        }
+        binding.ivPlay.visibility = android.view.View.GONE
 
         bindCover(binding, item)
 
@@ -93,7 +105,7 @@ class FileGridAdapter(
         }
     }
 
-    private fun bindCover(binding: ItemFileGridBinding, item: PanFile) {
+    private fun bindCover(binding: ItemEpisodeCardBinding, item: PanFile) {
         val ctx = binding.root.context
         val cover = binding.ivCover
         val icon = binding.ivIcon

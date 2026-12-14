@@ -79,4 +79,5 @@
     <dimen name="play_pad">20dp</dimen>
     <dimen name="pin_h">76dp</dimen>
     <dimen name="grid_cover_h">140dp</dimen>
+    <dimen name="card_cover_h">152dp</dimen>
 </resources>
