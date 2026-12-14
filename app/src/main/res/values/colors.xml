@@ -36,4 +36,19 @@
     <!-- 播放页遮罩 -->
     <color name="scrim">#D9050507</color>
     <color name="divider">#FF2C2C2E</color>
+
+    <!-- 列表行分层：常态 / 按压 / 聚焦 -->
+    <color name="row_bg">#16161A</color>
+    <color name="row_pressed">#1E1E22</color>
+    <color name="row_focus">#26262B</color>
+
+    <!-- 发丝描边与分隔线 -->
+    <color name="stroke_faint">#1FFFFFFF</color>
+    <color name="stroke_hairline">#33FFFFFF</color>
+    <color name="line_faint">#14FFFFFF</color>
+
+    <!-- 海报/封面之上的反白文字层级 -->
+    <color name="on_hero">#E6FFFFFF</color>
+    <color name="on_hero_sub">#CCFFFFFF</color>
+    <color name="on_hero_soft">#B3FFFFFF</color>
 </resources>

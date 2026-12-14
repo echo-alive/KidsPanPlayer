@@ -82,4 +82,9 @@
     <dimen name="grid_cover_h">104dp</dimen>
     <!-- 16:9 横版剧集卡片封面高度 -->
     <dimen name="card_cover_h">92dp</dimen>
+
+    <!-- 统一圆角阶梯：大卡片 / 行与剧集卡 / 缩略图 -->
+    <dimen name="radius_card">24dp</dimen>
+    <dimen name="radius_row">16dp</dimen>
+    <dimen name="radius_thumb">12dp</dimen>
 </resources>

@@ -141,7 +141,7 @@
                 android:paddingRight="10dp"
                 android:paddingBottom="5dp"
                 android:text="继续观看"
-                android:textColor="#E6FFFFFF"
+                android:textColor="@color/on_hero"
                 android:textSize="11sp" />
 
             <ImageView
@@ -185,7 +185,7 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="从上次停下的地方接着看"
-                    android:textColor="#D9FFFFFF"
+                    android:textColor="@color/on_hero_sub"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -394,7 +394,7 @@
                     android:layout_height="30dp"
                     android:contentDescription="本地"
                     android:src="@drawable/ic_local"
-                    app:tint="#D9FFFFFF" />
+                    app:tint="@color/on_hero_sub" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -448,7 +448,7 @@
                     android:layout_height="30dp"
                     android:contentDescription="设置"
                     android:src="@drawable/ic_lock"
-                    app:tint="#D9FFFFFF" />
+                    app:tint="@color/on_hero_sub" />
 
                 <LinearLayout
                     android:layout_width="0dp"

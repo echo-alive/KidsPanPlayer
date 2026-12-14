@@ -80,4 +80,9 @@
     <dimen name="pin_h">76dp</dimen>
     <dimen name="grid_cover_h">140dp</dimen>
     <dimen name="card_cover_h">124dp</dimen>
+
+    <!-- 统一圆角阶梯：大屏保持一致 -->
+    <dimen name="radius_card">28dp</dimen>
+    <dimen name="radius_row">18dp</dimen>
+    <dimen name="radius_thumb">14dp</dimen>
 </resources>

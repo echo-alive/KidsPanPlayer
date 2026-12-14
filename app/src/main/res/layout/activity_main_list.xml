@@ -206,7 +206,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="继续观看"
-                            android:textColor="#B3FFFFFF"
+                            android:textColor="@color/on_hero_soft"
                             android:textSize="10sp"
                             android:letterSpacing="0.12" />
 
@@ -230,7 +230,7 @@
                             android:ellipsize="end"
                             android:maxLines="1"
                             android:text="从上次停下的地方接着看"
-                            android:textColor="#CCFFFFFF"
+                            android:textColor="@color/on_hero_sub"
                             android:textSize="11sp" />
                     </LinearLayout>
 
@@ -316,7 +316,7 @@
                     android:layout_height="1dp"
                     android:layout_marginLeft="56dp"
                     android:layout_marginRight="14dp"
-                    android:background="#14FFFFFF" />
+                    android:background="@color/line_faint" />
 
                 <LinearLayout
                     android:id="@+id/cardQuark"
@@ -374,7 +374,7 @@
                     android:layout_height="1dp"
                     android:layout_marginLeft="56dp"
                     android:layout_marginRight="14dp"
-                    android:background="#14FFFFFF" />
+                    android:background="@color/line_faint" />
 
                 <LinearLayout
                     android:id="@+id/cardLocal"
@@ -394,7 +394,7 @@
                         android:contentDescription="本地"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_local"
-                        app:tint="#D9FFFFFF" />
+                        app:tint="@color/on_hero_sub" />
 
                     <TextView
                         android:layout_width="0dp"
@@ -433,7 +433,7 @@
                     android:layout_height="1dp"
                     android:layout_marginLeft="56dp"
                     android:layout_marginRight="14dp"
-                    android:background="#14FFFFFF" />
+                    android:background="@color/line_faint" />
 
                 <LinearLayout
                     android:id="@+id/cardSettings"
@@ -453,7 +453,7 @@
                         android:contentDescription="设置"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_lock"
-                        app:tint="#D9FFFFFF" />
+                        app:tint="@color/on_hero_sub" />
 
                     <TextView
                         android:layout_width="0dp"

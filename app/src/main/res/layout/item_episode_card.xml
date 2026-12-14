@@ -59,7 +59,7 @@
             android:paddingRight="8dp"
             android:paddingBottom="3dp"
             android:singleLine="true"
-            android:textColor="#FFF7F9FC"
+            android:textColor="@color/text_primary"
             android:textSize="11sp"
             android:visibility="gone" />
     </FrameLayout>
