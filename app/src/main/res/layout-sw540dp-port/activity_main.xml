@@ -48,16 +48,6 @@
                     android:textColor="@color/text_primary"
                     android:textSize="34sp"
                     android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvStatus"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:maxLines="1"
-                    android:text="今天还没开始看"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="15sp" />
             </LinearLayout>
 
             <TextView
@@ -83,6 +73,7 @@
                 android:background="@drawable/bg_tag"
                 android:clickable="true"
                 android:focusable="true"
+                android:nextFocusDown="@+id/cardContinue"
                 android:contentDescription="刷新封面"
                 android:paddingLeft="10dp"
                 android:paddingRight="10dp"
@@ -118,6 +109,7 @@
             android:layout_weight="1"
             android:background="@drawable/bg_poster"
             android:clickable="true"
+            android:nextFocusUp="@+id/btnRefresh"
             android:clipToOutline="true"
             android:focusable="true">
 

@@ -42,28 +42,16 @@
                     android:src="@drawable/mascot_hi" />
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
                     android:layout_marginLeft="10dp"
+                    android:layout_weight="1"
                     android:includeFontPadding="false"
                     android:text="看一会儿"
                     android:textColor="@color/text_primary"
                     android:textSize="21sp"
                     android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvStatus"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:layout_marginLeft="14dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:text="今天还没开始看"
-                    android:textColor="@color/text_tertiary"
-                    android:textSize="14sp" />
 
                 <TextView
                     android:id="@+id/tvMode"
@@ -88,6 +76,7 @@
                     android:background="@drawable/bg_tag"
                     android:clickable="true"
                     android:focusable="true"
+                    android:nextFocusDown="@+id/cardContinue"
                     android:contentDescription="刷新封面"
                     android:paddingLeft="10dp"
                     android:paddingRight="10dp"
@@ -179,6 +168,7 @@
                 android:layout_marginTop="22dp"
                 android:background="@drawable/bg_poster"
                 android:clickable="true"
+                android:nextFocusUp="@+id/btnRefresh"
                 android:clipToOutline="true"
                 android:focusable="true">
 
