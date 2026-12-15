@@ -9,6 +9,9 @@
         <item name="colorAccent">@color/accent</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
+        <!-- 全局字体打磨：统一无衬线族，去掉中文上下多余的字体留白，行高更利落 -->
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:includeFontPadding">false</item>
         <!-- 默认主题：暖夜（暖黄） -->
         <item name="kpAccent">@color/accent</item>
         <item name="kpAccentSoft">@color/accent_soft2</item>

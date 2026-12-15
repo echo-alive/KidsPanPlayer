@@ -48,6 +48,7 @@
                     android:layout_marginLeft="8dp"
                     android:layout_weight="1"
                     android:includeFontPadding="false"
+                    android:letterSpacing="0.03"
                     android:text="看一会儿"
                     android:textColor="@color/text_primary"
                     android:textSize="17sp"
