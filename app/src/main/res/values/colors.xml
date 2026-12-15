@@ -9,7 +9,7 @@
     <color name="bg_deep">#FF000000</color>
     <color name="panel">#FF141417</color>
     <color name="card">#FF1C1C1E</color>
-    <color name="card_focus">#FF2E2E32</color>
+    <color name="card_focus">#FF3A3A40</color>
     <color name="surface_hi">#FF2A2A2E</color>
     <color name="stroke">#FF303034</color>
     <color name="stroke_hi">#FF4A4A50</color>
@@ -40,7 +40,7 @@
     <!-- 列表行分层：常态 / 按压 / 聚焦 -->
     <color name="row_bg">#16161A</color>
     <color name="row_pressed">#1E1E22</color>
-    <color name="row_focus">#26262B</color>
+    <color name="row_focus">#323238</color>
 
     <!-- 发丝描边与分隔线 -->
     <color name="stroke_faint">#1FFFFFFF</color>

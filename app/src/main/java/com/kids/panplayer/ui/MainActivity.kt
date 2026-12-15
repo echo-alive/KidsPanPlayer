@@ -122,6 +122,10 @@ class MainActivity : AppCompatActivity() {
         binding.btnRefresh.focusFx()
         binding.btnRefresh.setOnClickListener { refreshPosters() }
 
+        // 上面这些点击监听是在第一次 focusAllClickable 之后才绑上的，
+        // 此时卡片才变成 clickable；再补一遍，确保它们都能被遥控器选中、拿到初始焦点
+        binding.root.focusAllClickable()
+
         ensureReadPermission()
         startClock()
     }
@@ -237,11 +241,15 @@ class MainActivity : AppCompatActivity() {
         refreshSourceCards()
         loadHeroCover()
 
-        // 遥控器进来就要有落点：优先「继续观看」，没片子可看就给百度入口
-        if (binding.lockedPanel.visibility != View.VISIBLE &&
-            !binding.cardContinue.hasFocus() && !binding.cardBrowse.hasFocus()
-        ) {
-            focusFirst(binding.cardContinue, binding.cardBrowse, binding.cardSettings)
+        // 遥控器进来就要有落点：优先「继续观看」，没片子可看就给百度入口。
+        // post 到布局完成之后再请求，首次进入视图还没 attach 时 isShown 会是 false，
+        // 当场 requestFocus 会被跳过，焦点反而落到顶栏刷新按钮上。
+        binding.root.post {
+            if (binding.lockedPanel.visibility != View.VISIBLE &&
+                !binding.cardContinue.hasFocus() && !binding.cardBrowse.hasFocus()
+            ) {
+                focusFirst(binding.cardContinue, binding.cardBrowse, binding.cardSettings)
+            }
         }
     }
 

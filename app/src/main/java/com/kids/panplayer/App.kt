@@ -11,6 +11,7 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        com.kids.panplayer.util.CrashGuard.install(this)
         enableTls12OnLegacy()
         com.kids.panplayer.util.Watchdog.start(this)
     }

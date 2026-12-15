@@ -22,10 +22,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingLeft="30dp"
-            android:paddingTop="22dp"
-            android:paddingRight="30dp"
-            android:paddingBottom="22dp">
+            android:paddingLeft="@dimen/page_h"
+            android:paddingTop="@dimen/page_top"
+            android:paddingRight="@dimen/page_h"
+            android:paddingBottom="@dimen/page_bottom">
 
             <!-- 顶栏：一行说完 -->
             <LinearLayout
