@@ -1,5 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <corners android:radius="999dp" />
-    <solid android:color="?attr/kpAccentSoft" />
-</shape>
+<!-- 顶栏胶囊：常态淡主色底；遥控器选中 / 按压时提亮并描一圈主题色细边 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="999dp" />
+            <solid android:color="@color/accent_soft2" />
+            <stroke android:width="1.5dp" android:color="?attr/kpAccent" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="999dp" />
+            <solid android:color="@color/accent_soft2" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="999dp" />
+            <solid android:color="?attr/kpAccentSoft" />
+        </shape>
+    </item>
+</selector>

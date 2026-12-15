@@ -10,6 +10,7 @@ import com.kids.panplayer.data.Episode
 import com.kids.panplayer.databinding.ItemEpisodeCardBinding
 import com.kids.panplayer.util.dp
 import com.kids.panplayer.util.ensureFocusable
+import com.kids.panplayer.util.setCoverBitmap
 import com.kids.panplayer.util.focusFx
 
 /**
@@ -56,7 +57,7 @@ class EpisodeCardAdapter(
         )
 
         if (dirPoster != null) {
-            binding.ivCover.setImageBitmap(dirPoster)
+            binding.ivCover.setCoverBitmap(binding.root.context, dirPoster, 16)
             binding.ivCover.visibility = View.VISIBLE
             binding.ivIcon.visibility = View.GONE
         } else {

@@ -29,6 +29,7 @@ import com.kids.panplayer.util.Thumb
 import com.kids.panplayer.util.ThemeKit
 import com.kids.panplayer.util.focusFirst
 import com.kids.panplayer.util.focusAllClickable
+import com.kids.panplayer.util.setCoverBitmap
 import com.kids.panplayer.util.focusFx
 import com.kids.panplayer.util.formatClock
 import com.kids.panplayer.util.toast
@@ -188,11 +189,6 @@ class MainActivity : AppCompatActivity() {
     private fun refresh() {
         val played = WatchLog.playedTodayMinutes(this)
         val daily = prefs.dailyMinutes
-        binding.tvStatus.text = if (daily > 0) {
-            "今天已看 $played 分钟 · 还能看 ${(daily - played).coerceAtLeast(0)} 分钟"
-        } else {
-            "今天已看 $played 分钟 · 没有每日上限"
-        }
 
         // 今日额度条 + 右侧额度卡的大字
         val left = (daily - played).coerceAtLeast(0)
@@ -511,8 +507,8 @@ class MainActivity : AppCompatActivity() {
             binding.ivHeroIcon.visibility = View.VISIBLE
             return
         }
-        // 圆角交给卡片容器：bg_poster 圆角背景 + clipToOutline（overflow:hidden）裁剪
-        binding.ivHero.setImageBitmap(bmp)
+        // 高版本容器 outline 裁圆角；低版本 outline 不可靠，用位图圆角兜底
+        binding.ivHero.setCoverBitmap(this, bmp, 24)
         binding.ivHeroIcon.visibility = View.GONE
     }
 

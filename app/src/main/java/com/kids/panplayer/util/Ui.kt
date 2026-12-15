@@ -1,7 +1,15 @@
 package com.kids.panplayer.util
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.os.Handler
+import android.os.Looper
 import android.view.View
+import android.widget.ImageView
 import android.widget.Toast
 import java.util.Locale
 
@@ -102,8 +110,56 @@ fun formatSize(bytes: Long): String {
     }
 }
 
+// 复用同一个 Toast：快速连点时不依次排队，只不断刷新文案，
+// 停顿一小段时间不再点了，才把最后一条弹出来。
+private val toastHandler = Handler(Looper.getMainLooper())
+private var sharedToast: Toast? = null
+private var toastRunnable: Runnable? = null
+
 fun Context.toast(msg: String) {
-    Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+    val app = applicationContext
+    val t = sharedToast ?: Toast.makeText(app, msg, Toast.LENGTH_SHORT).also { sharedToast = it }
+    t.setText(msg)
+    toastRunnable?.let { toastHandler.removeCallbacks(it) }
+    val runnable = Runnable { runCatching { t.show() } }
+    toastRunnable = runnable
+    toastHandler.postDelayed(runnable, 600)
+}
+
+/**
+ * 把封面位图画成圆角（四角透明）。
+ *
+ * 给 Android 5.0 这类 clipToOutline 裁剪不可靠的老设备兜底：高版本仍走
+ * 容器 outline（overflow:hidden），只有低版本才用这层位图圆角，避免整张露直角。
+ */
+fun Context.roundedBitmap(src: Bitmap, radiusDp: Int): Bitmap {
+    val radius = radiusDp * resources.displayMetrics.density
+    val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(out)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    val rect = RectF(0f, 0f, src.width.toFloat(), src.height.toFloat())
+    val path = Path().apply {
+        addRoundRect(rect, radius, radius, Path.Direction.CW)
+    }
+    canvas.clipPath(path)
+    canvas.drawBitmap(src, 0f, 0f, paint)
+    return out
+}
+
+/**
+ * 封面统一出图：高版本靠容器 outline 裁圆角；低版本 outline 不可靠，
+ * 这里直接把位图画成圆角再放上去。[radiusDp] 是圆角半径（dp）。
+ */
+fun ImageView.setCoverBitmap(ctx: Context, bmp: Bitmap?, radiusDp: Int) {
+    if (bmp == null) {
+        setImageDrawable(null)
+        return
+    }
+    if (android.os.Build.VERSION.SDK_INT < 24) {
+        setImageBitmap(ctx.roundedBitmap(bmp, radiusDp))
+    } else {
+        setImageBitmap(bmp)
+    }
 }
 
 /**
