@@ -42,6 +42,7 @@
                     android:src="@drawable/mascot_hi" />
 
                 <TextView
+                    android:id="@+id/tvHomeTitle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
@@ -51,8 +52,7 @@
                     android:letterSpacing="0.03"
                     android:text="看一会儿"
                     android:textColor="@color/text_primary"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
+                    android:textSize="17sp" />
 
                 <TextView
                     android:id="@+id/tvMode"

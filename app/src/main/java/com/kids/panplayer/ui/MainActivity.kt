@@ -2,11 +2,13 @@ package com.kids.panplayer.ui
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -74,6 +76,15 @@ class MainActivity : AppCompatActivity() {
             ActivityMainBinding.bind(layoutInflater.inflate(R.layout.activity_main, null))
         }
         setContentView(binding.root)
+        // 首页标题用卡通字体（站酷快乐体 ZCOOL KuaiLe，SIL OFL 免费商用）；
+        // 三套布局标题共用同一 id，用 findViewById 兜底，字体加载失败时静默回退系统字体。
+        binding.root.findViewById<TextView>(R.id.tvHomeTitle)?.let { title ->
+            try {
+                title.typeface = Typeface.createFromAsset(assets, "fonts/zcool_kuaile.ttf")
+            } catch (e: Throwable) {
+                // 字体缺失/解析异常时保留默认字体，不影响首页
+            }
+        }
         // 遥控器：凡是能点的都要能被选中
         binding.root.focusAllClickable()
         boundLayout = prefs.homeLayout
