@@ -12,6 +12,7 @@ class App : Application() {
         super.onCreate()
         instance = this
         enableTls12OnLegacy()
+        com.kids.panplayer.util.Watchdog.start(this)
     }
 
     /**

@@ -29,7 +29,6 @@ import com.kids.panplayer.util.Thumb
 import com.kids.panplayer.util.ThemeKit
 import com.kids.panplayer.util.focusFirst
 import com.kids.panplayer.util.focusAllClickable
-import com.kids.panplayer.util.setCoverBitmap
 import com.kids.panplayer.util.focusFx
 import com.kids.panplayer.util.formatClock
 import com.kids.panplayer.util.toast
@@ -177,6 +176,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        com.kids.panplayer.util.Watchdog.foreground = true
         // 家长在设置里换了首页布局，回来时重建一次
         migrateCoverCache()
         if (boundLayout != prefs.homeLayout) {
@@ -184,6 +184,16 @@ class MainActivity : AppCompatActivity() {
             return
         }
         refresh()
+    }
+
+    override fun onPause() {
+        com.kids.panplayer.util.Watchdog.foreground = false
+        super.onPause()
+    }
+
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        com.kids.panplayer.util.Watchdog.noteKey(event)
+        return super.dispatchKeyEvent(event)
     }
 
     private fun refresh() {
@@ -507,8 +517,9 @@ class MainActivity : AppCompatActivity() {
             binding.ivHeroIcon.visibility = View.VISIBLE
             return
         }
-        // 高版本容器 outline 裁圆角；低版本 outline 不可靠，用位图圆角兜底
-        binding.ivHero.setCoverBitmap(this, bmp, 24)
+        // 直接上图，圆角交卡片容器 outline 裁剪；不在主线程做位图圆角，
+        // 避免老电视上封面回调时占用主线程导致整页不接按键。
+        binding.ivHero.setImageBitmap(bmp)
         binding.ivHeroIcon.visibility = View.GONE
     }
 

@@ -74,15 +74,18 @@ fun View.focusAllClickable() {
 }
 
 /**
- * 单个控件的焦点兜底：看得见、可点、已启用，但还不可聚焦时，
- * 补成可聚焦（含触屏模式）。动态生成的条目、适配器 onBind 里直接调。
+ * 单个控件的焦点兜底：看得见、可点、已启用，但还不可聚焦时，补成可聚焦。
+ * 动态生成的条目、适配器 onBind 里直接调。
+ *
+ * 注意：这里只补 isFocusable，不设 focusableInTouchMode。老电视 ROM（尤其 Android 5）
+ * 对触屏聚焦标记的事件分发处理不稳，批量打开反而可能干扰方向键/返回键；
+ * 遥控器模式下 isFocusable 已足够被选中，触屏点击由 clickable 本身保证。
  */
 fun View.ensureFocusable() {
     // GONE 的视图不参与导航，也补焦点，避免无效抢占落点
     if (visibility == android.view.View.GONE) return
     if (isClickable && isEnabled && !isFocusable) {
         isFocusable = true
-        isFocusableInTouchMode = true
     }
 }
 

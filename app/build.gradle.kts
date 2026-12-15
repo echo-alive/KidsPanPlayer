@@ -11,8 +11,8 @@ android {
         applicationId = "com.kids.panplayer"
         minSdk = 21
         targetSdk = 34
-        versionCode = 99
-        versionName = "1.3.81"
+        versionCode = 100
+        versionName = "1.3.82"
     }
 
     buildFeatures {
