@@ -66,18 +66,42 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/tvMsg"
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:gravity="center"
-        android:lineSpacingExtra="8dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
         android:paddingLeft="@dimen/page_h"
-        android:paddingRight="@dimen/page_h"
-        android:text="正在获取播放地址…"
-        android:textColor="@color/text_primary"
-        android:textSize="@dimen/play_title" />
+        android:paddingRight="@dimen/page_h">
+
+        <TextView
+            android:id="@+id/tvMsg"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:lineSpacingExtra="8dp"
+            android:text="正在获取播放地址…"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/play_title" />
+
+        <TextView
+            android:id="@+id/btnRetry"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap_l"
+            android:background="@drawable/bg_button_accent"
+            android:clickable="true"
+            android:focusable="true"
+            android:paddingLeft="@dimen/btn_pad_h"
+            android:paddingTop="@dimen/tag_pad_v"
+            android:paddingRight="@dimen/btn_pad_h"
+            android:paddingBottom="@dimen/tag_pad_v"
+            android:text="重新加载"
+            android:textColor="@color/bg"
+            android:textStyle="bold"
+            android:visibility="gone" />
+    </LinearLayout>
 
     <!--
       底部控制面板：只占两行。

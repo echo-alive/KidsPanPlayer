@@ -43,6 +43,7 @@ import com.kids.panplayer.util.setTextIfChanged
 import com.kids.panplayer.util.Thumb
 import android.widget.TextView
 import com.kids.panplayer.util.toast
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
@@ -115,6 +116,15 @@ class PlayerActivity : AppCompatActivity() {
     /** 重试后要跳回的位置（-1 表示没有），READY 时消费 */
     private var pendingSeek = -1L
 
+    /** 当前向网盘取播放地址的协程；换集 / 重试前先取消旧的，避免旧结果盖到新集 */
+    private var fetchJob: Job? = null
+
+    /** 取流阶段（还没拿到直链）的自动重试次数，换集时归零 */
+    private var fetchRetries = 0
+
+    /** 错误态按钮的动作：普通失败＝重新加载，登录失效＝返回首页 */
+    private var retryAction: () -> Unit = { }
+
     /** 控制条是否展开；进页面默认收起，只看下键 / 菜单键才叫出来 */
     private var chromeShown = false
 
@@ -184,6 +194,7 @@ class PlayerActivity : AppCompatActivity() {
         binding.btnEndExtra.setOnClickListener {
             PinDialog(this, "家长验证") { extendTime() }.show()
         }
+        binding.btnRetry.setOnClickListener { retryAction() }
 
         setupControls()
         applySeekTint()
@@ -316,8 +327,7 @@ class PlayerActivity : AppCompatActivity() {
                     handler.postDelayed({ playCurrent(retry = true) }, 900L)
                     return
                 }
-                binding.tvMsg.visibility = View.VISIBLE
-                binding.tvMsg.text = explainError(error)
+                showFatalMessage(explainError(error), false)
             }
         })
         return exo
@@ -348,8 +358,12 @@ class PlayerActivity : AppCompatActivity() {
     private fun playCurrent(retry: Boolean = false) {
         if (!retry) {
             retries = 0
+            fetchRetries = 0
             errorWhilePaused = false
         }
+        // 换集 / 重试前取消上一次还在跑的取流请求，避免旧结果盖到新集
+        fetchJob?.cancel()
+        binding.btnRetry.visibility = View.GONE
         if (index !in episodes.indices) {
             finish()
             return
@@ -375,7 +389,7 @@ class PlayerActivity : AppCompatActivity() {
         val exo = player ?: return
 
         if (quarkMode) {
-            lifecycleScope.launch {
+            fetchJob = lifecycleScope.launch {
                 try {
                     val src = com.kids.panplayer.data.Quark.playUrl(prefs.quarkCookie, episode.path)
                     prefs.lastDlink = src.url
@@ -388,8 +402,7 @@ class PlayerActivity : AppCompatActivity() {
                     exo2.playWhenReady = !userPaused
                     startTicking()
                 } catch (e: Exception) {
-                    binding.tvMsg.visibility = View.VISIBLE
-                    binding.tvMsg.text = "夸克取流失败：\n" + (e.message ?: "未知错误")
+                    onFetchFailed("夸克", e)
                 }
             }
             return
@@ -398,7 +411,7 @@ class PlayerActivity : AppCompatActivity() {
         if (localMode) {
             val uri = LocalFiles.uriOf(this, episode.path)
             if (uri == null) {
-                binding.tvMsg.text = "本地文件打不开了\n目录授权可能已失效，回首页重新选一次目录"
+                showFatalMessage("本地文件打不开了\n目录授权可能已失效，回首页重新选一次目录", true)
                 return
             }
             prefs.lastQuark = false
@@ -411,7 +424,7 @@ class PlayerActivity : AppCompatActivity() {
             return
         }
 
-        lifecycleScope.launch {
+        fetchJob = lifecycleScope.launch {
             try {
                 prefs.lastFsId = episode.fsId
                 prefs.lastQuark = false
@@ -434,10 +447,59 @@ class PlayerActivity : AppCompatActivity() {
                 exo2.playWhenReady = !userPaused
                 startTicking()
             } catch (e: Exception) {
-                binding.tvMsg.visibility = View.VISIBLE
-                binding.tvMsg.text = "拿不到播放地址\n" + (e.message ?: "")
+                onFetchFailed("百度", e)
             }
         }
+    }
+
+    // ---------------- 取流失败兜底 ----------------
+
+    /** 错误信息里能认出是登录态失效（而不是普通网络抖动）的关键词 */
+    private fun isLoginExpired(msg: String?): Boolean {
+        val m = msg ?: return false
+        return listOf(
+            "登录", "失效", "未登录", "票据", "cookie", "bduss",
+            "-6", "111", "112", "401", "31001"
+        ).any { m.contains(it, true) }
+    }
+
+    /**
+     * 向网盘要播放地址失败：先自动重试一次（网络抖一下能救回来），
+     * 仍失败再给出可点的重试 / 返回首页入口。
+     */
+    private fun onFetchFailed(prefix: String, e: Exception) {
+        if (fetchRetries < 1 && !ended) {
+            fetchRetries++
+            binding.tvMsg.visibility = View.VISIBLE
+            binding.tvMsg.text = "${prefix}取流不太顺，正在重试…"
+            handler.postDelayed({ playCurrent(retry = true) }, 900L)
+            return
+        }
+        val msg = e.message ?: "未知错误"
+        val expired = isLoginExpired(msg)
+        val body = if (expired) {
+            "登录已失效，需要回首页重新扫码登录"
+        } else {
+            "${prefix}拿不到播放地址\n$msg"
+        }
+        showFatalMessage(body, expired)
+    }
+
+    /** 最终失败：展示文案 + 一个遥控器能选中的按钮 */
+    private fun showFatalMessage(msg: String, expired: Boolean) {
+        binding.tvMsg.visibility = View.VISIBLE
+        binding.tvMsg.text = msg
+        binding.btnRetry.visibility = View.VISIBLE
+        binding.btnRetry.text = if (expired) "返回首页" else "重新加载"
+        retryAction = if (expired) {
+            { exitNow() }
+        } else {
+            {
+                binding.btnRetry.visibility = View.GONE
+                playCurrent()
+            }
+        }
+        binding.btnRetry.post { binding.btnRetry.requestFocus() }
     }
 
     private fun onEpisodeEnded() {
@@ -1361,6 +1423,7 @@ class PlayerActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         if (isFinishing) prefs.pausedIntent = false
+        fetchJob?.cancel()
         handler.removeCallbacksAndMessages(null)
         player?.release()
         player = null
